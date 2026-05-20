@@ -113,10 +113,29 @@ degree 8) — `SymmetricQuintic.lean` build wall ~56 min.
 | Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
 
 All four single-V pieces handled by the k=5/k=6 second-order Taylor
-frameworks are now discharged. The remaining single-V piece (d=8 P_2 C_7)
-needs a k=7 framework (mirror the k=6 generators with `bch_septic_term`:
-Phase 1 matching identity, Phase 2 `‖.‖ ≤ K·M⁵·‖V‖²` norm bound, Phase 3
-specialization). The bilinear Cross V₂·V₃ C_5 piece needs custom
+frameworks are now discharged.
+
+**k=7 framework — attempted, blocked on a build-infrastructure limit**:
+The CAS generator `scripts/gen_bch_septic_term_taylor2.py` is in place
+(adapted from the k=6 generator). `bch_septic_term` has 126 words →
+`bch_septic_term_lin_diff` 441 terms, `bch_septic_term_taylor2_remainder`
+1491 terms (per-k: k=2 651, k=3 525, k=4 245, k=5 63, k=6 7). The
+CAS-verified decomp identity `bch_septic_term(x+V,y) − bch_septic_term(x,y)
+= lin_diff + taylor2_remainder` ELABORATES fine via `match_scalars <;> ring`
+(~8 min), but the **`unreachableTactic` linter then stack-overflows**
+(`Batteries.Linter.UnreachableTactic.eraseUsedTacticsList` recursing
+~2400-deep over the proof's tactic infotree → Lean exit 134).
+`set_option linter.unreachableTactic false` (both `… in` and bare forms)
+did NOT prevent the crash. The k=7 Phase 1 was reverted.
+
+**Fix needed for k=7**: split the decomp so each `match_scalars <;> ring`
+is small enough that the linter handles it (cf. the existing
+`septic_d8_perturbation_poly_pieces_decomp`, 1212 terms, builds fine).
+Chunk `bch_septic_term` into ~6 sub-defs (`bch_septic_term_partᵢ`), prove
+the decomp per-chunk, combine. This is a dedicated multi-session effort
+(Phase 2 alone is ~17000 generated lines for the 1491-term per-k bounds).
+
+The bilinear Cross V₂·V₃ C_5 piece also remains — needs custom
 infrastructure (mixed second difference / a `bch_quintic_term_bilin_diff`
 generator). Then the joint cancellation and final O(s⁹) assembly.
 
