@@ -1,5 +1,74 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
+## Status (session 63, 2026-05-20) — k=7 Phase 2 COMPLETE
+
+Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
+(unchanged): `symmetric_bch_septic_sub_poly_axiom`,
+`norm_septic_match_residual_le_axiom`.
+
+**The k=7 second-order Taylor framework Phase 2 is complete** — the norm
+bound on `bch_septic_term_taylor2_remainder` is proved.
+
+**Commits `8632559` + `5927dda` (20622 Lean lines total, `BCH/Basic.lean`)**:
+
+The k=7 analog of the session-61 k=6 Phase 2 norm bound. The 1491-term
+`bch_septic_term_taylor2_remainder` is bounded by reusing the Phase-1
+chunk structure: each of the 6 Phase-1 chunks
+`bch_septic_term_taylor2_remainder_part{i}` (~248 terms) is split into 3
+sub-pieces `..._part{i}_s{j}` (~83 terms each — under the ~126-term
+`_eq_sum` simp-recursion limit). Structure (after
+`bch_septic_term_taylor2_decomp`):
+* 18 sub-piece defs `bch_septic_term_taylor2_remainder_part{i}_s{j}`.
+* 6 per-chunk split identities `..._part{i}_split` — each a ~248-term
+  `match_scalars <;> ring`, well under the linter threshold.
+* per chunk: 3 `Fin 83` Term families + `_eq_sum` rewrites + per-i
+  uniform bounds + 3 per-piece bounds + 1 per-chunk bound
+  `norm_bch_septic_term_taylor2_remainder_part{i}_le`.
+* `norm_bch_septic_term_taylor2_remainder_le`:
+
+      ‖bch_septic_term_taylor2_remainder(x, V, y)‖
+        ≤ (125352/30240) · (‖x‖+‖V‖+‖y‖)⁵ · ‖V‖²   (≈ 4.15·M⁵·‖V‖²)
+
+  proved by `unfold`-ing the Phase-1 composite into its 6 chunks and
+  combining the 6 per-chunk bounds (K = 25896+53784+11952+9912+11904+
+  11904 = 125352) via a 6-fold triangle inequality.
+
+Per-i uniform bound trick (same as k=5/k=6): for each word with k V's
+(k=2..6), bound exactly 2 V-positions by `Vn = ‖V‖` and the remaining 5
+positions (extra V's, x/y letters) by `M` — the product is literally
+`Vn²·M⁵` for all k.
+
+CAS-generated via `scripts/gen_bch_septic_term_taylor2_bound.py` (which
+self-checks that the 18 sub-pieces partition `taylor2_remainder`).
+`BCH/Basic.lean` is now ~38400 lines (the k=7 Phase-1+2 framework adds
+~22900). Builds green (0 errors, 0 sorries); the per-piece `Term_norm_le`
+arms inherit the k=5/k=6 template's benign `unnecessarySeqFocus` lint
+warnings (the project already carries ~700+ of these).
+
+**Roadmap for the remaining τ⁷ discharge**:
+
+| Piece | Strategy | Status |
+|-------|----------|--------|
+| d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
+| d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_3 C_6 | k=6 framework + Phase-3 specialization | ✓ DONE (session 61) |
+| d=7 P_2 C_6 | k=6 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_2 C_7 | k=7 Phase 1 ✓ (s62), Phase 2 ✓ (s63), Phase 3 pending |
+| d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | pending |
+| Joint cancellation | operator-form matching identities | pending |
+| Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
+
+**k=7 Phase 3 ahead**: the Phase-3-style specialization at
+`(x, V, y) = (½a+b, V_2, ½a)` discharging the d=8 P_2 C_7 single-V
+residual — analogous to the ~130-line session-61 Phase-3 specializations
+(`septic_d8_P4_C5_*`, `septic_d8_P3_C6_*`, `septic_d7_P2_C6_*`). With
+the k=7 Taylor decomp + remainder bound now in place, this is a small
+specialization in `SymmetricQuintic.lean`. After it, the last single-V
+piece is done; the bilinear Cross V₂·V₃ C_5 piece then needs custom
+mixed-second-difference infrastructure.
+
+Axiom count unchanged (still 2 scoped private axioms).
+
 ## Status (session 62, 2026-05-20) — k=7 Phase 1 UNBLOCKED (chunked decomp)
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
