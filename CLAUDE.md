@@ -1,5 +1,82 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
+## Status (session 62, 2026-05-20) — k=7 Phase 1 UNBLOCKED (chunked decomp)
+
+Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
+(unchanged): `symmetric_bch_septic_sub_poly_axiom`,
+`norm_septic_match_residual_le_axiom`.
+
+**The k=7 second-order Taylor framework Phase 1 is now in place** — the
+session-61 blocker (the `unreachableTactic` linter stack overflow on the
+monolithic `bch_septic_term_taylor2_decomp`) is resolved via the planned
+**chunked-decomp redesign**.
+
+**Commit `d45d91c` (2321 Lean lines, `BCH/Basic.lean`)**:
+
+The k=7 analog of the session-61 k=6 Phase 1, inserted after
+`norm_bch_septic_term_diff_le`. `bch_septic_term` (126 words) is split
+into 6 word-aligned sub-defs `bch_septic_term_part{1..6}`, balanced by
+Taylor-remainder weight (greedy bin-packing on `2^p − p − 1` per word)
+so each chunk carries ~21 words / ~74 lin-diff terms / ~248 taylor2
+terms. Declarations (all in `BCH.Basic`):
+* 6 chunk sub-defs `bch_septic_term_part{i}` (126 words total).
+* `bch_septic_term_chunk_eq` — `bch_septic_term = Σ part{i}`
+  (126-term `match_scalars <;> ring`).
+* 6 `bch_septic_term_lin_diff_part{i}` (441 terms total) + composite
+  `bch_septic_term_lin_diff := Σ lin_diff_part{i}`.
+* 6 `bch_septic_term_taylor2_remainder_part{i}` (1491 terms total) +
+  composite `bch_septic_term_taylor2_remainder := Σ taylor2_part{i}`.
+* 6 per-chunk decomps `bch_septic_term_taylor2_decomp_part{i}` — each a
+  ~342-monomial `unfold + simp + match_scalars <;> ring`.
+* `bch_septic_term_taylor2_decomp` — the combined identity
+  `bch_septic_term(x+V,y) − bch_septic_term(x,y) = lin_diff +
+  taylor2_remainder`, proved by `simp only [chunk_eq]`, unfolding the
+  two composites, then `linear_combination (norm := abel)` of the 6
+  per-chunk decomps.
+
+`bch_septic_term_taylor2_remainder` has 1491 terms (per-k: k=2 651,
+k=3 525, k=4 245, k=5 63, k=6 7), LCM 30240; `bch_septic_term_lin_diff`
+has 441 terms.
+
+**Why chunking works**: the monolithic decomp's `match_scalars <;> ring`
+ran over ~2058 monomials → the Batteries `unreachableTactic` linter
+stack-overflowed (Lean exit 134; memory
+`match-scalars-linter-stack-overflow`). Each per-chunk decomp now runs
+over only ~342 monomials, far under the ~1200 known-good threshold (cf.
+`septic_d8_perturbation_poly_pieces_decomp`, 1212 terms). **No
+`set_option linter.*` workaround needed** — the chunks are genuinely
+small, so the linter never recurses deep enough to crash.
+
+**CAS verification**: `scripts/gen_bch_septic_term_taylor2.py` was
+rewritten for the chunked emission; it self-checks (a) the chunk
+partition sums to `bch_septic_term`, (b) `Σ chunk-lin = lin_diff`,
+(c) `Σ chunk-sec = taylor2_remainder`, (d) the per-chunk Taylor identity
+`chunk(x+V,y) = base + lin + sec` — all PASS before Lean emission.
+
+**Roadmap for the remaining τ⁷ discharge**:
+
+| Piece | Strategy | Status |
+|-------|----------|--------|
+| d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
+| d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_3 C_6 | k=6 framework + Phase-3 specialization | ✓ DONE (session 61) |
+| d=7 P_2 C_6 | k=6 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_2 C_7 | k=7 Phase 1 ✓ (session 62); Phase 2+3 pending |
+| d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | pending |
+| Joint cancellation | operator-form matching identities | pending |
+| Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
+
+**k=7 Phase 2 ahead**: bound `‖bch_septic_term_taylor2_remainder‖ ≤
+K·M⁵·‖V‖²`. The k=6 Phase 2 pattern (per-k split into `_2V.._6V`
+sub-defs + per-i uniform bounds) applies, but note the per-k split
+*identity* `taylor2_remainder = _2V + _3V + _4V + _5V + _6V` is itself
+a ~1491-term `match_scalars` — over the ~1200 linter threshold, so the
+per-k split must ALSO be chunked (or proven per-chunk-part and combined,
+reusing the Phase-1 chunk structure). Phase 2 is ~17000 generated lines
+(the 1491-term remainder's per-k uniform bounds); multi-session.
+
+Axiom count unchanged (still 2 scoped private axioms).
+
 ## Status (session 61, 2026-05-20) — second τ⁷ single-V piece DISCHARGED
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
