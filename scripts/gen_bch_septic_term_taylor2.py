@@ -350,6 +350,12 @@ def main():
     print()
 
     # --- per-chunk decomp theorems ---
+    # NOTE: the 16-lemma distribution `simp only` set is deliberately uniform
+    # across chunks; per chunk a few lemmas have nothing to fire on, which the
+    # `unusedSimpArgs` linter flags. Do NOT silence it with
+    # `set_option linter.unusedSimpArgs false in` — that switches `simp` to a
+    # mode that overflows `maxRecDepth` on these ~342-monomial goals. The
+    # warnings are harmless and left in place.
     for i in range(NCHUNKS):
         print("set_option maxHeartbeats 1024000000 in")
         print(f"/-- Chunk {i+1}/{NCHUNKS} of the second-order Taylor matching identity")
