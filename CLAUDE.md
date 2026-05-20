@@ -42,21 +42,41 @@ identity, and the residual degrees [11, 14, 17] before the Lean discharge.
 **Calibration**: session 60 estimated ~120 lines for this Phase-3-style
 specialization; actual 127. The framework-reuse prediction held exactly.
 
+**Commit `3267922` (k=6 Phase 1, 480 lines, `BCH/Basic.lean`)**:
+
+The k=6 analog of session 59's Phase 1, needed for the τ⁷ C_6 pieces
+(P_3 C_6 lin, P_2 C_6). Three declarations after `norm_bch_sextic_term_le`:
+* `bch_sextic_term_lin_diff` — first-order directional difference of
+  `bch_sextic_term` in its first argument (84 terms in {x, V, y}).
+* `bch_sextic_term_taylor2_remainder` — the ≥2-V remainder (144 terms,
+  per-k: k=2 92, k=3 44, k=4 8).
+* `bch_sextic_term_taylor2_decomp` — the matching identity
+  `bch_sextic_term(x+V, y) − bch_sextic_term(x, y) = lin_diff +
+  taylor2_remainder`. Proved `unfold + simp + match_scalars <;> ring`
+  at `maxHeartbeats 1024000000` (3⁶ = 729 monomial goals).
+
+CAS-generated via `scripts/gen_bch_sextic_term_taylor2.py`; the CAS
+`bch_sextic_term` (28 words, LCM 1440) matches the Lean def exactly and
+the decomp identity is CAS-verified before the Lean discharge.
+
 **Roadmap for the remaining τ⁷ discharge**:
 
 | Piece | Strategy | Status |
 |-------|----------|--------|
 | d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
 | d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
-| d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | next |
-| d=7/d=8 P_3 C_6 | k=6 Phase 1+2 analog | pending |
+| d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | pending |
+| d=7/d=8 P_3 C_6 | k=6 Phase 1 ✓ (session 61); Phase 2 (bound) + Phase 3 (specialization) pending | in progress |
 | d=8 P_2 C_7 | k=7 Phase 1+2 analog | pending |
 | Joint cancellation | operator-form matching identities | pending |
 | Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
 
-Both single-V pieces that reuse the k=5 framework are now done. The
-remaining single-V pieces (P_3 C_6, P_2 C_7) need k=6 / k=7 Phase-1+2
-analogs; the Cross V₂·V₃ piece is bilinear and needs custom infrastructure.
+Both single-V pieces that reuse the k=5 framework are now done. The k=6
+framework is started (Phase 1 done); the next step is Phase 2 (the
+`‖bch_sextic_term_taylor2_remainder‖ ≤ K·M⁴·‖V‖²` norm bound, ~1600-line
+CAS-generated analog of session 60's quintic Phase 2), then a
+Phase-3-style specialization for P_3 C_6 / P_2 C_6. The Cross V₂·V₃ piece
+is bilinear and needs custom infrastructure.
 
 Axiom count unchanged (still 2 scoped private axioms).
 
