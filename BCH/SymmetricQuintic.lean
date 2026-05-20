@@ -29231,6 +29231,133 @@ theorem norm_septic_d8_P4_poly_le (a b : 𝔸) :
         add_le_add (norm_SepticD8P4FirstSum_le a b) (norm_SepticD8P4SecondSum_le a b)
     _ = (19712 / 552960 : ℝ) * s^8 := by ring
 
+/-! ## d=8 P_4 C_5 residual bound via second-order Taylor (Phase 3)
+
+The d=8 analog of the d=7 P_3 C_5 residual bound. For the joint cancellation
+argument we need a bound on the deg-11+ residual
+
+  residual := (bch_quintic_term(½a+b+V_4, ½a) − bch_quintic_term(½a+b, ½a))
+                − septic_d8_P4_poly(a, b)
+
+where V_4 := bch_quartic_term(½a, b). The single-V piece `septic_d8_P4_poly`
+is the whole P_4 piece (purely C_5-linear-in-V_4 at degree 8). Reuses the
+Phase 1 + Phase 2 (`bch_quintic_term_lin_diff` /
+`bch_quintic_term_taylor2_remainder`) framework in `BCH.Basic` — only this
+Phase-3-style specialization is new. -/
+
+set_option maxHeartbeats 1024000000 in
+/-- **Specialization identity**: `bch_quintic_term_lin_diff` evaluated at
+`(x = ½a+b, V = bch_quartic_term(½a, b), y = ½a)` equals
+`septic_d8_P4_poly(a, b)`. CAS-verified polynomial identity in {a, b}
+(`scripts/verify_d8_P4_C5_taylor2.py`); both sides are 154-term polynomials
+at degree 8. -/
+theorem septic_d8_P4_poly_eq_lin_diff (a b : 𝔸) :
+    septic_d8_P4_poly 𝕂 a b =
+      bch_quintic_term_lin_diff 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        (bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  unfold septic_d8_P4_poly bch_quintic_term_lin_diff bch_quartic_term
+  simp only [smul_sub, smul_add, smul_neg, smul_smul, mul_smul_comm,
+    smul_mul_assoc, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc,
+    neg_mul, mul_neg, neg_neg, sub_neg_eq_add, neg_smul]
+  match_scalars <;> ring
+
+set_option maxHeartbeats 16000000 in
+/-- **Residual identity** for the d=8 P_4 C_5 case: after subtracting
+the leading `septic_d8_P4_poly`, the remaining residual equals the
+specialized second-order Taylor remainder. -/
+theorem septic_d8_P4_residual_eq_taylor2 (a b : 𝔸) :
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b)
+                       ((2 : 𝕂)⁻¹ • a) -
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+    septic_d8_P4_poly 𝕂 a b =
+      bch_quintic_term_taylor2_remainder 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        (bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  have h_decomp := bch_quintic_term_taylor2_decomp (𝕂 := 𝕂)
+    ((2 : 𝕂)⁻¹ • a + b) (bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a)
+  rw [septic_d8_P4_poly_eq_lin_diff]
+  linear_combination (norm := abel) h_decomp
+
+set_option maxHeartbeats 16000000 in
+/-- **d=8 P_4 C_5 residual norm bound** via second-order Taylor.
+
+`‖residual‖ ≤ 50000 · s⁹` for `s = ‖a‖+‖b‖ ≤ 1`. The residual is genuinely
+O(s¹¹) (the second-order Taylor remainder of a deg-5 BCH term with a
+degree-4 V — see `scripts/verify_d8_P4_C5_taylor2.py`, residual lives at
+degrees 11, 14, 17), so the s⁹ statement is loose; it matches the form of
+the d=7 `norm_septic_d7_P3_C5_residual_le` for the joint O(s⁹) assembly.
+Bound chain:
+
+* Phase 2 gives ‖R₂(x, V, y)‖ ≤ (2430/720) · M³ · ‖V‖² with M = ‖x‖+‖V‖+‖y‖.
+* At specialization (V = V_4 = bch_quartic_term(½a, b), y = ½a, x = ½a+b):
+  - ‖x‖ ≤ 3s/2, ‖V₄‖ ≤ (81/16)s⁴ ≤ (81/16)s, ‖y‖ ≤ s/2 → M ≤ 8s.
+  - M³ ≤ 512s³; ‖V₄‖² ≤ (6561/256) s⁸.
+  - Combined: ≤ (2430/720) · 512 · (6561/256) · s¹¹ = (177147/4)·s¹¹
+    ≈ 44287·s¹¹ ≤ 50000·s⁹. -/
+theorem norm_septic_d8_P4_residual_le (a b : 𝔸)
+    (hab : ‖a‖ + ‖b‖ ≤ 1) :
+    ‖bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b)
+                        ((2 : 𝕂)⁻¹ • a) -
+     bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+     septic_d8_P4_poly 𝕂 a b‖ ≤ 50000 * (‖a‖ + ‖b‖) ^ 9 := by
+  set s := ‖a‖ + ‖b‖ with hs_def
+  have hs_nn : 0 ≤ s := by positivity
+  have ha : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have hs1 : s ≤ 1 := hab
+  rw [septic_d8_P4_residual_eq_taylor2]
+  set x : 𝔸 := (2 : 𝕂)⁻¹ • a + b with hx_def
+  set V4 : 𝔸 := bch_quartic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b with hV4_def
+  set y : 𝔸 := (2 : 𝕂)⁻¹ • a with hy_def
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by rw [norm_inv, RCLike.norm_ofNat]
+  have hhalf_a : ‖((2 : 𝕂)⁻¹ • a)‖ ≤ s / 2 := by
+    calc ‖((2 : 𝕂)⁻¹ • a)‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ ≤ (2 : ℝ)⁻¹ * s := by gcongr
+      _ = s / 2 := by ring
+  have hy : ‖y‖ ≤ s / 2 := hhalf_a
+  have hx : ‖x‖ ≤ 3 * s / 2 := by
+    calc ‖x‖ = ‖(2 : 𝕂)⁻¹ • a + b‖ := by rw [hx_def]
+      _ ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := norm_add_le _ _
+      _ ≤ s/2 + s := by linarith
+      _ = 3 * s / 2 := by ring
+  have hV4 : ‖V4‖ ≤ (81 / 16) * s^4 := by
+    have h1 : ‖V4‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 4 := by
+      rw [hV4_def]; exact norm_bch_quartic_term_le _ _
+    have h2 : ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ ≤ 3 * s / 2 := by linarith
+    have h2_nn : 0 ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := by positivity
+    calc ‖V4‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 4 := h1
+      _ ≤ (3 * s / 2) ^ 4 := by gcongr
+      _ = (81 / 16) * s^4 := by ring
+  have h_phase2 := norm_bch_quintic_term_taylor2_remainder_le (𝕂 := 𝕂) x V4 y
+  set M := ‖x‖ + ‖V4‖ + ‖y‖ with hM_def
+  have hs4_le : s^4 ≤ s := by
+    have h := pow_le_pow_of_le_one hs_nn hs1 (by norm_num : 1 ≤ 4)
+    simpa using h
+  have hVle' : ‖V4‖ ≤ (81 / 16) * s := by
+    have h_step : (81 / 16 : ℝ) * s^4 ≤ (81 / 16 : ℝ) * s := by
+      apply mul_le_mul_of_nonneg_left hs4_le; norm_num
+    exact le_trans hV4 h_step
+  -- M ≤ 3s/2 + 81s/16 + s/2 = 113s/16 ≤ 8s.
+  have hM_le : M ≤ 8 * s := by
+    rw [hM_def]; linarith [hx, hVle', hy]
+  have hM_nn : 0 ≤ M := by rw [hM_def]; positivity
+  have hM3 : M^3 ≤ 512 * s^3 := by
+    calc M^3 ≤ (8 * s)^3 := pow_le_pow_left₀ hM_nn hM_le _
+      _ = 512 * s^3 := by ring
+  have hV4sq : ‖V4‖^2 ≤ (6561 / 256 : ℝ) * s^8 := by
+    have hV4_nn : 0 ≤ ‖V4‖ := norm_nonneg _
+    calc ‖V4‖^2 ≤ ((81/16 : ℝ) * s^4)^2 := pow_le_pow_left₀ hV4_nn hV4 _
+      _ = (6561/256 : ℝ) * s^8 := by ring
+  have hs11_le : s^11 ≤ s^9 :=
+    pow_le_pow_of_le_one hs_nn hs1 (by norm_num : 9 ≤ 11)
+  have hs9_nn : (0 : ℝ) ≤ s^9 := by positivity
+  -- 2430/720 · 512 · 6561/256 = 177147/4 ≈ 44287.
+  calc ‖bch_quintic_term_taylor2_remainder 𝕂 x V4 y‖
+      ≤ (2430 / 720 : ℝ) * (‖x‖ + ‖V4‖ + ‖y‖)^3 * ‖V4‖^2 := h_phase2
+    _ = (2430 / 720 : ℝ) * M^3 * ‖V4‖^2 := by rw [hM_def]
+    _ ≤ (2430 / 720 : ℝ) * (512 * s^3) * ((6561/256 : ℝ) * s^8) := by gcongr
+    _ = (177147 / 4 : ℝ) * s^11 := by ring
+    _ ≤ 50000 * s^9 := by nlinarith [hs11_le, hs9_nn]
 
 
 -- Per-Nat-index family for the first half of `septic_d8_cross_V2_V3_poly`.
