@@ -80,25 +80,45 @@ CAS-generated via `scripts/gen_bch_sextic_term_taylor2_bound.py`; the
 per-k split (full 144-term remainder = 2V + 3V + 4V) is CAS-verified.
 `Basic.lean` build wall 9:53 (no slowdown despite +2100 lines).
 
+**Commit `5cd4c1a` (k=6 Phase 3, 369 lines, `SymmetricQuintic.lean`)**:
+
+Phase-3-style specializations of the k=6 framework to the two C_6
+single-V pieces (after the d=8 P_4 block):
+* `septic_d8_P3_C6_lin_poly_eq_lin_diff` / `_residual_eq_taylor2` /
+  `norm_septic_d8_P3_C6_residual_le` — d=8 P_3 C_6, V_3 =
+  bch_cubic_term(½a, b). Residual genuinely O(s¹⁰); bound
+  `‖residual‖ ≤ 40000·s⁹` (loose, for the joint assembly).
+* `septic_d7_P2_C6_lin_poly_eq_lin_diff` / `_residual_eq_taylor2` /
+  `norm_septic_d7_P2_C6_residual_le` — d=7 P_2 C_6, V_2 = ¼(a·b − b·a)
+  (the deg-2 BCH coeff of bch(½a, b)). Residual genuinely O(s⁸) — the
+  honest order, cannot be folded to s⁹; bound `‖residual‖ ≤ 100·s⁸`.
+
+CAS-verified via `scripts/verify_C6_taylor2_specialization.py` (parses
+the two Lean defs, confirms each equals `bch_sextic_term_lin_diff` at
+the specialization). The d=8 P_3 C_6 specialization identity needs
+`maxHeartbeats 4000000000` for `match_scalars <;> ring` (166-term LHS,
+degree 8) — `SymmetricQuintic.lean` build wall ~56 min.
+
 **Roadmap for the remaining τ⁷ discharge**:
 
 | Piece | Strategy | Status |
 |-------|----------|--------|
 | d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
 | d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_3 C_6 | k=6 framework + Phase-3 specialization | ✓ DONE (session 61) |
+| d=7 P_2 C_6 | k=6 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 P_2 C_7 | k=7 Phase 1+2+3 analog | pending |
 | d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | pending |
-| d=7/d=8 P_3 C_6 | k=6 Phase 1+2 ✓ (session 61); Phase 3 (specialization) pending | in progress |
-| d=8 P_2 C_7 | k=7 Phase 1+2 analog | pending |
 | Joint cancellation | operator-form matching identities | pending |
 | Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
 
-Both single-V pieces that reuse the k=5 framework are done; the k=6
-framework is now complete (Phases 1+2). The next step is a Phase-3-style
-specialization (`septic_d8_P3_C6_lin_poly` / `septic_d7_P2_C6_lin_poly`
-`_eq_lin_diff` identity + `_residual_eq_taylor2` + norm bound, ~120 lines
-each — verify via CAS first that those polys equal
-`bch_sextic_term_lin_diff` at the appropriate specialization). The
-k=7 framework (P_2 C_7) and the bilinear Cross V₂·V₃ piece remain.
+All four single-V pieces handled by the k=5/k=6 second-order Taylor
+frameworks are now discharged. The remaining single-V piece (d=8 P_2 C_7)
+needs a k=7 framework (mirror the k=6 generators with `bch_septic_term`:
+Phase 1 matching identity, Phase 2 `‖.‖ ≤ K·M⁵·‖V‖²` norm bound, Phase 3
+specialization). The bilinear Cross V₂·V₃ C_5 piece needs custom
+infrastructure (mixed second difference / a `bch_quintic_term_bilin_diff`
+generator). Then the joint cancellation and final O(s⁹) assembly.
 
 Axiom count unchanged (still 2 scoped private axioms).
 
