@@ -1,5 +1,65 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
+## Status (session 61, 2026-05-20) — second τ⁷ single-V piece DISCHARGED
+
+Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
+(unchanged): `symmetric_bch_septic_sub_poly_axiom`,
+`norm_septic_match_residual_le_axiom`.
+
+**The d=8 P_4_C_5 single-V piece now has a proved residual bound** — the
+second of the five single-V pieces in the τ⁷ joint-cancellation roadmap.
+As predicted in session 60, it reused the k=5 second-order Taylor
+framework (Phases 1+2 in `BCH.Basic`) directly: only a ~130-line
+Phase-3-style specialization in `SymmetricQuintic.lean` was new.
+
+**Commit `2cf39e0` (127 Lean lines, `SymmetricQuintic.lean`)**:
+
+3 theorems discharging the d=8 P_4 residual (placed right after
+`norm_septic_d8_P4_poly_le`):
+* `septic_d8_P4_poly_eq_lin_diff` — specialization identity:
+  `septic_d8_P4_poly(a, b) = bch_quintic_term_lin_diff(½a+b, V_4, ½a)`,
+  V_4 = bch_quartic_term(½a, b). Proved `match_scalars <;> ring` at
+  `maxHeartbeats 1024000000`.
+* `septic_d8_P4_residual_eq_taylor2` — residual identity (composes the
+  Phase-1 decomp with the specialization). Proved
+  `linear_combination (norm := abel)`.
+* `norm_septic_d8_P4_residual_le`:
+
+      ‖(bch_5(½a+b+V_4, ½a) − bch_5(½a+b, ½a)) − septic_d8_P4_poly‖
+        ≤ 50000 · s⁹       (for s = ‖a‖+‖b‖ ≤ 1)
+
+  The residual is genuinely O(s¹¹) — V_4 has degree 4, so the
+  second-order Taylor remainder lives at degrees 11/14/17 — and the s⁹
+  statement is the loose form matching d=7 P_3_C_5 for the joint
+  assembly. Actual bound `177147/4·s¹¹ ≈ 44287·s¹¹`. Bound chain:
+  Phase 2 (`norm_bch_quintic_term_taylor2_remainder_le`) +
+  ‖V_4‖ ≤ 81s⁴/16 (via `norm_bch_quartic_term_le`) + M ≤ 8s.
+
+**CAS verification**: `scripts/verify_d8_P4_C5_taylor2.py` confirms the
+specialization identity (both sides 154-term deg-8 polys), the residual
+identity, and the residual degrees [11, 14, 17] before the Lean discharge.
+
+**Calibration**: session 60 estimated ~120 lines for this Phase-3-style
+specialization; actual 127. The framework-reuse prediction held exactly.
+
+**Roadmap for the remaining τ⁷ discharge**:
+
+| Piece | Strategy | Status |
+|-------|----------|--------|
+| d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
+| d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
+| d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | next |
+| d=7/d=8 P_3 C_6 | k=6 Phase 1+2 analog | pending |
+| d=8 P_2 C_7 | k=7 Phase 1+2 analog | pending |
+| Joint cancellation | operator-form matching identities | pending |
+| Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
+
+Both single-V pieces that reuse the k=5 framework are now done. The
+remaining single-V pieces (P_3 C_6, P_2 C_7) need k=6 / k=7 Phase-1+2
+analogs; the Cross V₂·V₃ piece is bilinear and needs custom infrastructure.
+
+Axiom count unchanged (still 2 scoped private axioms).
+
 ## Status (session 60, 2026-05-20) — first τ⁷ single-V piece DISCHARGED
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
