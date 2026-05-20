@@ -29359,6 +29359,229 @@ theorem norm_septic_d8_P4_residual_le (a b : 𝔸)
     _ = (177147 / 4 : ℝ) * s^11 := by ring
     _ ≤ 50000 * s^9 := by nlinarith [hs11_le, hs9_nn]
 
+/-! ## C_6 single-V residual bounds via second-order Taylor (k=6 Phase 3)
+
+Phase-3-style specializations of the k=6 second-order Taylor framework
+(`bch_sextic_term_lin_diff` / `bch_sextic_term_taylor2_remainder` /
+`norm_bch_sextic_term_taylor2_remainder_le` in `BCH.Basic`) to the two
+C_6 single-V pieces:
+
+* d=8 P_3 C_6 — linear in V_3 = bch_cubic_term(½a, b); residual O(s¹⁰).
+* d=7 P_2 C_6 — linear in V_2 = ¼(a·b − b·a); residual O(s⁸).
+
+CAS-verified in `scripts/verify_C6_taylor2_specialization.py`. -/
+
+set_option maxHeartbeats 4000000000 in
+/-- **Specialization identity (d=8 P_3 C_6)**: `bch_sextic_term_lin_diff`
+evaluated at `(x = ½a+b, V = bch_cubic_term(½a, b), y = ½a)` equals
+`septic_d8_P3_C6_lin_poly(a, b)`. Both sides 166-term deg-8 polys. -/
+theorem septic_d8_P3_C6_lin_poly_eq_lin_diff (a b : 𝔸) :
+    septic_d8_P3_C6_lin_poly 𝕂 a b =
+      bch_sextic_term_lin_diff 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  unfold septic_d8_P3_C6_lin_poly bch_sextic_term_lin_diff bch_cubic_term
+  simp only [smul_sub, smul_add, smul_neg, smul_smul, mul_smul_comm,
+    smul_mul_assoc, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc,
+    neg_mul, mul_neg, neg_neg, sub_neg_eq_add, neg_smul]
+  match_scalars <;> ring
+
+set_option maxHeartbeats 16000000 in
+/-- **Residual identity (d=8 P_3 C_6)**: after subtracting the leading
+`septic_d8_P3_C6_lin_poly`, the residual equals the specialized
+second-order Taylor remainder. -/
+theorem septic_d8_P3_C6_residual_eq_taylor2 (a b : 𝔸) :
+    bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b)
+                      ((2 : 𝕂)⁻¹ • a) -
+    bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+    septic_d8_P3_C6_lin_poly 𝕂 a b =
+      bch_sextic_term_taylor2_remainder 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  have h_decomp := bch_sextic_term_taylor2_decomp (𝕂 := 𝕂)
+    ((2 : 𝕂)⁻¹ • a + b) (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a)
+  rw [septic_d8_P3_C6_lin_poly_eq_lin_diff]
+  linear_combination (norm := abel) h_decomp
+
+set_option maxHeartbeats 16000000 in
+/-- **d=8 P_3 C_6 residual norm bound** via second-order Taylor.
+
+`‖residual‖ ≤ 40000 · s⁹` for `s = ‖a‖+‖b‖ ≤ 1`. The residual is genuinely
+O(s¹⁰) (V_3 has degree 3; the deg-6 BCH term with a degree-3 V gives a
+second-order remainder at degrees 10/12/14); the s⁹ statement is the loose
+form for the joint O(s⁹) assembly. Bound chain: Phase 2 (k=6) +
+‖V_3‖ ≤ 27s³/8 (via `norm_bch_cubic_term_le`) + M ≤ 6s. Actual
+`(1358127/40)·s¹⁰ ≈ 33953·s¹⁰`. -/
+theorem norm_septic_d8_P3_C6_residual_le (a b : 𝔸)
+    (hab : ‖a‖ + ‖b‖ ≤ 1) :
+    ‖bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b)
+                       ((2 : 𝕂)⁻¹ • a) -
+     bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+     septic_d8_P3_C6_lin_poly 𝕂 a b‖ ≤ 40000 * (‖a‖ + ‖b‖) ^ 9 := by
+  set s := ‖a‖ + ‖b‖ with hs_def
+  have hs_nn : 0 ≤ s := by positivity
+  have ha : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have hs1 : s ≤ 1 := hab
+  rw [septic_d8_P3_C6_residual_eq_taylor2]
+  set x : 𝔸 := (2 : 𝕂)⁻¹ • a + b with hx_def
+  set V3 : 𝔸 := bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b with hV3_def
+  set y : 𝔸 := (2 : 𝕂)⁻¹ • a with hy_def
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by rw [norm_inv, RCLike.norm_ofNat]
+  have hhalf_a : ‖((2 : 𝕂)⁻¹ • a)‖ ≤ s / 2 := by
+    calc ‖((2 : 𝕂)⁻¹ • a)‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ ≤ (2 : ℝ)⁻¹ * s := by gcongr
+      _ = s / 2 := by ring
+  have hy : ‖y‖ ≤ s / 2 := hhalf_a
+  have hx : ‖x‖ ≤ 3 * s / 2 := by
+    calc ‖x‖ = ‖(2 : 𝕂)⁻¹ • a + b‖ := by rw [hx_def]
+      _ ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := norm_add_le _ _
+      _ ≤ s/2 + s := by linarith
+      _ = 3 * s / 2 := by ring
+  have hV3 : ‖V3‖ ≤ (27 / 8) * s^3 := by
+    have h1 : ‖V3‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 3 := by
+      rw [hV3_def]; exact norm_bch_cubic_term_le _ _
+    have h2 : ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ ≤ 3 * s / 2 := by linarith
+    have h2_nn : 0 ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := by positivity
+    calc ‖V3‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 3 := h1
+      _ ≤ (3 * s / 2) ^ 3 := by gcongr
+      _ = (27 / 8) * s^3 := by ring
+  have h_phase2 := norm_bch_sextic_term_taylor2_remainder_le (𝕂 := 𝕂) x V3 y
+  set M := ‖x‖ + ‖V3‖ + ‖y‖ with hM_def
+  have hs3_le : s^3 ≤ s := by
+    have h := pow_le_pow_of_le_one hs_nn hs1 (by norm_num : 1 ≤ 3)
+    simpa using h
+  have hVle' : ‖V3‖ ≤ (27 / 8) * s := by
+    have h_step : (27 / 8 : ℝ) * s^3 ≤ (27 / 8 : ℝ) * s := by
+      apply mul_le_mul_of_nonneg_left hs3_le; norm_num
+    exact le_trans hV3 h_step
+  have hM_le : M ≤ 6 * s := by
+    rw [hM_def]; linarith [hx, hVle', hy]
+  have hM_nn : 0 ≤ M := by rw [hM_def]; positivity
+  have hM4 : M^4 ≤ 1296 * s^4 := by
+    calc M^4 ≤ (6 * s)^4 := pow_le_pow_left₀ hM_nn hM_le _
+      _ = 1296 * s^4 := by ring
+  have hV3sq : ‖V3‖^2 ≤ (729 / 64 : ℝ) * s^6 := by
+    have hV3_nn : 0 ≤ ‖V3‖ := norm_nonneg _
+    calc ‖V3‖^2 ≤ ((27/8 : ℝ) * s^3)^2 := pow_le_pow_left₀ hV3_nn hV3 _
+      _ = (729/64 : ℝ) * s^6 := by ring
+  have hs10_le : s^10 ≤ s^9 :=
+    pow_le_pow_of_le_one hs_nn hs1 (by norm_num : 9 ≤ 10)
+  have hs9_nn : (0 : ℝ) ≤ s^9 := by positivity
+  -- 3312/1440 · 1296 · 729/64 = 1358127/40 ≈ 33953.
+  calc ‖bch_sextic_term_taylor2_remainder 𝕂 x V3 y‖
+      ≤ (3312 / 1440 : ℝ) * (‖x‖ + ‖V3‖ + ‖y‖)^4 * ‖V3‖^2 := h_phase2
+    _ = (3312 / 1440 : ℝ) * M^4 * ‖V3‖^2 := by rw [hM_def]
+    _ ≤ (3312 / 1440 : ℝ) * (1296 * s^4) * ((729/64 : ℝ) * s^6) := by gcongr
+    _ = (1358127 / 40 : ℝ) * s^10 := by ring
+    _ ≤ 40000 * s^9 := by nlinarith [hs10_le, hs9_nn]
+
+set_option maxHeartbeats 1024000000 in
+/-- **Specialization identity (d=7 P_2 C_6)**: `bch_sextic_term_lin_diff`
+evaluated at `(x = ½a+b, V = ¼(a·b − b·a), y = ½a)` equals
+`septic_d7_P2_C6_lin_poly(a, b)`. V_2 = ¼(a·b − b·a) is the degree-2 BCH
+coefficient of `bch(½a, b)`. Both sides 60-term deg-7 polys. -/
+theorem septic_d7_P2_C6_lin_poly_eq_lin_diff (a b : 𝔸) :
+    septic_d7_P2_C6_lin_poly 𝕂 a b =
+      bch_sextic_term_lin_diff 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        ((4 : 𝕂)⁻¹ • (a * b - b * a)) ((2 : 𝕂)⁻¹ • a) := by
+  unfold septic_d7_P2_C6_lin_poly bch_sextic_term_lin_diff
+  simp only [smul_sub, smul_add, smul_neg, smul_smul, mul_smul_comm,
+    smul_mul_assoc, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc,
+    neg_mul, mul_neg, neg_neg, sub_neg_eq_add, neg_smul]
+  match_scalars <;> ring
+
+set_option maxHeartbeats 16000000 in
+/-- **Residual identity (d=7 P_2 C_6)**: after subtracting the leading
+`septic_d7_P2_C6_lin_poly`, the residual equals the specialized
+second-order Taylor remainder. -/
+theorem septic_d7_P2_C6_residual_eq_taylor2 (a b : 𝔸) :
+    bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a))
+                      ((2 : 𝕂)⁻¹ • a) -
+    bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+    septic_d7_P2_C6_lin_poly 𝕂 a b =
+      bch_sextic_term_taylor2_remainder 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        ((4 : 𝕂)⁻¹ • (a * b - b * a)) ((2 : 𝕂)⁻¹ • a) := by
+  have h_decomp := bch_sextic_term_taylor2_decomp (𝕂 := 𝕂)
+    ((2 : 𝕂)⁻¹ • a + b) ((4 : 𝕂)⁻¹ • (a * b - b * a)) ((2 : 𝕂)⁻¹ • a)
+  rw [septic_d7_P2_C6_lin_poly_eq_lin_diff]
+  linear_combination (norm := abel) h_decomp
+
+set_option maxHeartbeats 16000000 in
+/-- **d=7 P_2 C_6 residual norm bound** via second-order Taylor.
+
+`‖residual‖ ≤ 100 · s⁸` for `s = ‖a‖+‖b‖ ≤ 1`. The residual is genuinely
+O(s⁸) (V_2 has degree 2; the deg-6 BCH term with a degree-2 V gives a
+second-order remainder at degrees 8/9/10), so this is the honest order —
+unlike the higher-V pieces it cannot be folded to s⁹. Bound chain:
+Phase 2 (k=6) + ‖V_2‖ ≤ s²/2 + M ≤ 3s. Actual `(1863/40)·s⁸ ≈ 46.6·s⁸`. -/
+theorem norm_septic_d7_P2_C6_residual_le (a b : 𝔸)
+    (hab : ‖a‖ + ‖b‖ ≤ 1) :
+    ‖bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a))
+                       ((2 : 𝕂)⁻¹ • a) -
+     bch_sextic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+     septic_d7_P2_C6_lin_poly 𝕂 a b‖ ≤ 100 * (‖a‖ + ‖b‖) ^ 8 := by
+  set s := ‖a‖ + ‖b‖ with hs_def
+  have hs_nn : 0 ≤ s := by positivity
+  have ha : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have hs1 : s ≤ 1 := hab
+  rw [septic_d7_P2_C6_residual_eq_taylor2]
+  set x : 𝔸 := (2 : 𝕂)⁻¹ • a + b with hx_def
+  set V2 : 𝔸 := (4 : 𝕂)⁻¹ • (a * b - b * a) with hV2_def
+  set y : 𝔸 := (2 : 𝕂)⁻¹ • a with hy_def
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by rw [norm_inv, RCLike.norm_ofNat]
+  have h_quarter_norm : ‖(4 : 𝕂)⁻¹‖ = (4 : ℝ)⁻¹ := by
+    rw [norm_inv, RCLike.norm_ofNat]
+  have hhalf_a : ‖((2 : 𝕂)⁻¹ • a)‖ ≤ s / 2 := by
+    calc ‖((2 : 𝕂)⁻¹ • a)‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ ≤ (2 : ℝ)⁻¹ * s := by gcongr
+      _ = s / 2 := by ring
+  have hy : ‖y‖ ≤ s / 2 := hhalf_a
+  have hx : ‖x‖ ≤ 3 * s / 2 := by
+    calc ‖x‖ = ‖(2 : 𝕂)⁻¹ • a + b‖ := by rw [hx_def]
+      _ ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := norm_add_le _ _
+      _ ≤ s/2 + s := by linarith
+      _ = 3 * s / 2 := by ring
+  have hV2 : ‖V2‖ ≤ s^2 / 2 := by
+    have h1 : ‖a * b‖ ≤ s * s := le_trans (norm_mul_le a b) (by gcongr)
+    have h2 : ‖b * a‖ ≤ s * s := le_trans (norm_mul_le b a) (by gcongr)
+    have hab_norm : ‖a * b - b * a‖ ≤ 2 * s^2 := by
+      calc ‖a * b - b * a‖ ≤ ‖a * b‖ + ‖b * a‖ := norm_sub_le _ _
+        _ ≤ s * s + s * s := by linarith
+        _ = 2 * s^2 := by ring
+    have hab_nn : 0 ≤ ‖a * b - b * a‖ := norm_nonneg _
+    calc ‖V2‖ ≤ ‖(4 : 𝕂)⁻¹‖ * ‖a * b - b * a‖ := norm_smul_le _ _
+      _ = (4 : ℝ)⁻¹ * ‖a * b - b * a‖ := by rw [h_quarter_norm]
+      _ ≤ (4 : ℝ)⁻¹ * (2 * s^2) := by gcongr
+      _ = s^2 / 2 := by ring
+  have h_phase2 := norm_bch_sextic_term_taylor2_remainder_le (𝕂 := 𝕂) x V2 y
+  set M := ‖x‖ + ‖V2‖ + ‖y‖ with hM_def
+  have hs2_le : s^2 ≤ s := by
+    have h := pow_le_pow_of_le_one hs_nn hs1 (by norm_num : 1 ≤ 2)
+    simpa using h
+  have hVle' : ‖V2‖ ≤ s / 2 := by
+    have h_step : s^2 / 2 ≤ s / 2 := by linarith [hs2_le]
+    exact le_trans hV2 h_step
+  have hM_le : M ≤ 3 * s := by
+    rw [hM_def]; linarith [hx, hVle', hy]
+  have hM_nn : 0 ≤ M := by rw [hM_def]; positivity
+  have hM4 : M^4 ≤ 81 * s^4 := by
+    calc M^4 ≤ (3 * s)^4 := pow_le_pow_left₀ hM_nn hM_le _
+      _ = 81 * s^4 := by ring
+  have hV2sq : ‖V2‖^2 ≤ (1 / 4 : ℝ) * s^4 := by
+    have hV2_nn : 0 ≤ ‖V2‖ := norm_nonneg _
+    calc ‖V2‖^2 ≤ (s^2 / 2)^2 := pow_le_pow_left₀ hV2_nn hV2 _
+      _ = (1 / 4 : ℝ) * s^4 := by ring
+  have hs8_nn : (0 : ℝ) ≤ s^8 := by positivity
+  -- 3312/1440 · 81 · 1/4 = 1863/40 ≈ 46.6.
+  calc ‖bch_sextic_term_taylor2_remainder 𝕂 x V2 y‖
+      ≤ (3312 / 1440 : ℝ) * (‖x‖ + ‖V2‖ + ‖y‖)^4 * ‖V2‖^2 := h_phase2
+    _ = (3312 / 1440 : ℝ) * M^4 * ‖V2‖^2 := by rw [hM_def]
+    _ ≤ (3312 / 1440 : ℝ) * (81 * s^4) * ((1/4 : ℝ) * s^4) := by gcongr
+    _ = (1863 / 40 : ℝ) * s^8 := by ring
+    _ ≤ 100 * s^8 := by nlinarith [hs8_nn]
+
 
 -- Per-Nat-index family for the first half of `septic_d8_cross_V2_V3_poly`.
 set_option maxHeartbeats 1600000 in
