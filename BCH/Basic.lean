@@ -5463,6 +5463,2115 @@ theorem bch_sextic_term_taylor2_decomp (𝕂 : Type*) [RCLike 𝕂]
              mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc, sub_neg_eq_add]
   match_scalars <;> ring
 
+/-! ### Norm bound for `bch_sextic_term_taylor2_remainder` (k=6 Phase 2)
+
+The k=6 analog of the `bch_quintic_term` Phase 2 norm bound. Splits the
+144-term `bch_sextic_term_taylor2_remainder` into per-k (V-count)
+sub-pieces (k=2: 92, k=3: 44, k=4: 8), bounds each uniformly, and combines:
+`‖bch_sextic_term_taylor2_remainder(x, V, y)‖ ≤ (3312/1440) · M⁴ · ‖V‖²`
+with `M = ‖x‖ + ‖V‖ + ‖y‖`. CAS-generated via
+`scripts/gen_bch_sextic_term_taylor2_bound.py`. -/
+
+set_option maxHeartbeats 1600000 in
+/-- The k=2 sub-piece of `bch_sextic_term_taylor2_remainder`: sum
+over each bch_sextic_term word of placing V at exactly 2 positions
+among the word's x-positions. 92 terms in {x, V, y}. -/
+noncomputable def bch_sextic_term_taylor2_remainder_2V (𝕂 : Type*) [RCLike 𝕂]
+    {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 𝕂 𝔸] (x V y : 𝔸) : 𝔸 :=
+    (-1 / 1440 : 𝕂) • (x * x * V * V * y * y)
+  + (4 / 1440 : 𝕂) • (x * x * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (x * x * y * V * V * y)
+  + (-1 / 1440 : 𝕂) • (x * V * x * V * y * y)
+  + (4 / 1440 : 𝕂) • (x * V * x * y * V * y)
+  + (-1 / 1440 : 𝕂) • (x * V * V * x * y * y)
+  + (4 / 1440 : 𝕂) • (x * V * V * y * x * y)
+  + (4 / 1440 : 𝕂) • (x * V * V * y * y * y)
+  + (-6 / 1440 : 𝕂) • (x * V * y * x * V * y)
+  + (-6 / 1440 : 𝕂) • (x * V * y * V * x * y)
+  + (-6 / 1440 : 𝕂) • (x * V * y * V * y * y)
+  + (-6 / 1440 : 𝕂) • (x * V * y * y * V * y)
+  + (4 / 1440 : 𝕂) • (x * y * x * V * V * y)
+  + (4 / 1440 : 𝕂) • (x * y * V * x * V * y)
+  + (4 / 1440 : 𝕂) • (x * y * V * V * x * y)
+  + (-6 / 1440 : 𝕂) • (x * y * V * V * y * y)
+  + (24 / 1440 : 𝕂) • (x * y * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (x * y * y * V * V * y)
+  + (-1 / 1440 : 𝕂) • (V * x * x * V * y * y)
+  + (4 / 1440 : 𝕂) • (V * x * x * y * V * y)
+  + (-1 / 1440 : 𝕂) • (V * x * V * x * y * y)
+  + (4 / 1440 : 𝕂) • (V * x * V * y * x * y)
+  + (4 / 1440 : 𝕂) • (V * x * V * y * y * y)
+  + (-6 / 1440 : 𝕂) • (V * x * y * x * V * y)
+  + (-6 / 1440 : 𝕂) • (V * x * y * V * x * y)
+  + (-6 / 1440 : 𝕂) • (V * x * y * V * y * y)
+  + (-6 / 1440 : 𝕂) • (V * x * y * y * V * y)
+  + (-1 / 1440 : 𝕂) • (V * V * x * x * y * y)
+  + (4 / 1440 : 𝕂) • (V * V * x * y * x * y)
+  + (4 / 1440 : 𝕂) • (V * V * x * y * y * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * x * x * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * x * y * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * y * x * y)
+  + (-1 / 1440 : 𝕂) • (V * V * y * y * y * y)
+  + (4 / 1440 : 𝕂) • (V * y * x * x * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * x * V * x * y)
+  + (-6 / 1440 : 𝕂) • (V * y * x * V * y * y)
+  + (24 / 1440 : 𝕂) • (V * y * x * y * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * V * x * x * y)
+  + (-6 / 1440 : 𝕂) • (V * y * V * x * y * y)
+  + (24 / 1440 : 𝕂) • (V * y * V * y * x * y)
+  + (4 / 1440 : 𝕂) • (V * y * V * y * y * y)
+  + (-6 / 1440 : 𝕂) • (V * y * y * x * V * y)
+  + (-6 / 1440 : 𝕂) • (V * y * y * V * x * y)
+  + (-6 / 1440 : 𝕂) • (V * y * y * V * y * y)
+  + (4 / 1440 : 𝕂) • (V * y * y * y * V * y)
+  + (-4 / 1440 : 𝕂) • (y * x * x * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * x * x * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * x * V * x * y * V)
+  + (-4 / 1440 : 𝕂) • (y * x * V * V * y * x)
+  + (6 / 1440 : 𝕂) • (y * x * V * y * x * V)
+  + (6 / 1440 : 𝕂) • (y * x * V * y * V * x)
+  + (6 / 1440 : 𝕂) • (y * x * V * y * y * V)
+  + (-4 / 1440 : 𝕂) • (y * x * y * x * V * V)
+  + (-4 / 1440 : 𝕂) • (y * x * y * V * x * V)
+  + (-4 / 1440 : 𝕂) • (y * x * y * V * V * x)
+  + (-24 / 1440 : 𝕂) • (y * x * y * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * x * y * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * V * x * x * y * V)
+  + (-4 / 1440 : 𝕂) • (y * V * x * V * y * x)
+  + (6 / 1440 : 𝕂) • (y * V * x * y * x * V)
+  + (6 / 1440 : 𝕂) • (y * V * x * y * V * x)
+  + (6 / 1440 : 𝕂) • (y * V * x * y * y * V)
+  + (-4 / 1440 : 𝕂) • (y * V * V * x * y * x)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * x * x)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * y * x)
+  + (-4 / 1440 : 𝕂) • (y * V * y * x * x * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * x * V * x)
+  + (-24 / 1440 : 𝕂) • (y * V * y * x * y * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * V * x * x)
+  + (-24 / 1440 : 𝕂) • (y * V * y * V * y * x)
+  + (6 / 1440 : 𝕂) • (y * V * y * y * x * V)
+  + (6 / 1440 : 𝕂) • (y * V * y * y * V * x)
+  + (-4 / 1440 : 𝕂) • (y * V * y * y * y * V)
+  + (1 / 1440 : 𝕂) • (y * y * x * x * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * x * V * x * V)
+  + (1 / 1440 : 𝕂) • (y * y * x * V * V * x)
+  + (6 / 1440 : 𝕂) • (y * y * x * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * y * x * y * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * x * x * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * x * V * x)
+  + (6 / 1440 : 𝕂) • (y * y * V * x * y * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * V * x * x)
+  + (6 / 1440 : 𝕂) • (y * y * V * V * y * x)
+  + (6 / 1440 : 𝕂) • (y * y * V * y * x * V)
+  + (6 / 1440 : 𝕂) • (y * y * V * y * V * x)
+  + (6 / 1440 : 𝕂) • (y * y * V * y * y * V)
+  + (-4 / 1440 : 𝕂) • (y * y * y * x * V * V)
+  + (-4 / 1440 : 𝕂) • (y * y * y * V * x * V)
+  + (-4 / 1440 : 𝕂) • (y * y * y * V * V * x)
+  + (-4 / 1440 : 𝕂) • (y * y * y * V * y * V)
+  + (1 / 1440 : 𝕂) • (y * y * y * y * V * V)
+
+set_option maxHeartbeats 1600000 in
+/-- The k=3 sub-piece of `bch_sextic_term_taylor2_remainder`: sum
+over each bch_sextic_term word of placing V at exactly 3 positions
+among the word's x-positions. 44 terms in {x, V, y}. -/
+noncomputable def bch_sextic_term_taylor2_remainder_3V (𝕂 : Type*) [RCLike 𝕂]
+    {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 𝕂 𝔸] (x V y : 𝔸) : 𝔸 :=
+    (-1 / 1440 : 𝕂) • (x * V * V * V * y * y)
+  + (4 / 1440 : 𝕂) • (x * V * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (x * V * y * V * V * y)
+  + (4 / 1440 : 𝕂) • (x * y * V * V * V * y)
+  + (-1 / 1440 : 𝕂) • (V * x * V * V * y * y)
+  + (4 / 1440 : 𝕂) • (V * x * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (V * x * y * V * V * y)
+  + (-1 / 1440 : 𝕂) • (V * V * x * V * y * y)
+  + (4 / 1440 : 𝕂) • (V * V * x * y * V * y)
+  + (-1 / 1440 : 𝕂) • (V * V * V * x * y * y)
+  + (4 / 1440 : 𝕂) • (V * V * V * y * x * y)
+  + (4 / 1440 : 𝕂) • (V * V * V * y * y * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * x * V * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * V * x * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * V * y * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * y * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * x * V * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * V * x * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * V * V * x * y)
+  + (-6 / 1440 : 𝕂) • (V * y * V * V * y * y)
+  + (24 / 1440 : 𝕂) • (V * y * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (V * y * y * V * V * y)
+  + (-4 / 1440 : 𝕂) • (y * x * V * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * x * V * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * x * y * V * V * V)
+  + (-4 / 1440 : 𝕂) • (y * V * x * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * V * x * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * V * V * x * y * V)
+  + (-4 / 1440 : 𝕂) • (y * V * V * V * y * x)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * x * V)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * V * x)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * y * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * x * V * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * V * x * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * V * V * x)
+  + (-24 / 1440 : 𝕂) • (y * V * y * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * V * y * y * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * x * V * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * x * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * V * x * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * V * V * x)
+  + (6 / 1440 : 𝕂) • (y * y * V * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * y * V * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * y * y * V * V * V)
+
+set_option maxHeartbeats 1600000 in
+/-- The k=4 sub-piece of `bch_sextic_term_taylor2_remainder`: sum
+over each bch_sextic_term word of placing V at exactly 4 positions
+among the word's x-positions. 8 terms in {x, V, y}. -/
+noncomputable def bch_sextic_term_taylor2_remainder_4V (𝕂 : Type*) [RCLike 𝕂]
+    {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 𝕂 𝔸] (x V y : 𝔸) : 𝔸 :=
+    (-1 / 1440 : 𝕂) • (V * V * V * V * y * y)
+  + (4 / 1440 : 𝕂) • (V * V * V * y * V * y)
+  + (-6 / 1440 : 𝕂) • (V * V * y * V * V * y)
+  + (4 / 1440 : 𝕂) • (V * y * V * V * V * y)
+  + (-4 / 1440 : 𝕂) • (y * V * V * V * y * V)
+  + (6 / 1440 : 𝕂) • (y * V * V * y * V * V)
+  + (-4 / 1440 : 𝕂) • (y * V * y * V * V * V)
+  + (1 / 1440 : 𝕂) • (y * y * V * V * V * V)
+
+set_option maxHeartbeats 64000000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+/-- **Per-k split identity**: the second-order Taylor remainder of
+bch_sextic_term decomposes additively into k=2, k=3, k=4 sub-pieces. -/
+theorem bch_sextic_term_taylor2_remainder_split (x V y : 𝔸) :
+    bch_sextic_term_taylor2_remainder 𝕂 x V y =
+      bch_sextic_term_taylor2_remainder_2V 𝕂 x V y +
+      bch_sextic_term_taylor2_remainder_3V 𝕂 x V y +
+      bch_sextic_term_taylor2_remainder_4V 𝕂 x V y := by
+  unfold bch_sextic_term_taylor2_remainder
+    bch_sextic_term_taylor2_remainder_2V
+    bch_sextic_term_taylor2_remainder_3V
+    bch_sextic_term_taylor2_remainder_4V
+  match_scalars <;> ring
+
+-- Per-Nat-index family for `bch_sextic_term_taylor2_remainder_2V`.
+set_option maxHeartbeats 1600000 in
+private noncomputable def BchSexticTermTaylor2Remainder2VTermN (x V y : 𝔸) : Nat → 𝔸
+  | 0 => (-1 / 1440 : 𝕂) • (x * x * V * V * y * y)
+  | 1 => (4 / 1440 : 𝕂) • (x * x * V * y * V * y)
+  | 2 => (-6 / 1440 : 𝕂) • (x * x * y * V * V * y)
+  | 3 => (-1 / 1440 : 𝕂) • (x * V * x * V * y * y)
+  | 4 => (4 / 1440 : 𝕂) • (x * V * x * y * V * y)
+  | 5 => (-1 / 1440 : 𝕂) • (x * V * V * x * y * y)
+  | 6 => (4 / 1440 : 𝕂) • (x * V * V * y * x * y)
+  | 7 => (4 / 1440 : 𝕂) • (x * V * V * y * y * y)
+  | 8 => (-6 / 1440 : 𝕂) • (x * V * y * x * V * y)
+  | 9 => (-6 / 1440 : 𝕂) • (x * V * y * V * x * y)
+  | 10 => (-6 / 1440 : 𝕂) • (x * V * y * V * y * y)
+  | 11 => (-6 / 1440 : 𝕂) • (x * V * y * y * V * y)
+  | 12 => (4 / 1440 : 𝕂) • (x * y * x * V * V * y)
+  | 13 => (4 / 1440 : 𝕂) • (x * y * V * x * V * y)
+  | 14 => (4 / 1440 : 𝕂) • (x * y * V * V * x * y)
+  | 15 => (-6 / 1440 : 𝕂) • (x * y * V * V * y * y)
+  | 16 => (24 / 1440 : 𝕂) • (x * y * V * y * V * y)
+  | 17 => (-6 / 1440 : 𝕂) • (x * y * y * V * V * y)
+  | 18 => (-1 / 1440 : 𝕂) • (V * x * x * V * y * y)
+  | 19 => (4 / 1440 : 𝕂) • (V * x * x * y * V * y)
+  | 20 => (-1 / 1440 : 𝕂) • (V * x * V * x * y * y)
+  | 21 => (4 / 1440 : 𝕂) • (V * x * V * y * x * y)
+  | 22 => (4 / 1440 : 𝕂) • (V * x * V * y * y * y)
+  | 23 => (-6 / 1440 : 𝕂) • (V * x * y * x * V * y)
+  | 24 => (-6 / 1440 : 𝕂) • (V * x * y * V * x * y)
+  | 25 => (-6 / 1440 : 𝕂) • (V * x * y * V * y * y)
+  | 26 => (-6 / 1440 : 𝕂) • (V * x * y * y * V * y)
+  | 27 => (-1 / 1440 : 𝕂) • (V * V * x * x * y * y)
+  | 28 => (4 / 1440 : 𝕂) • (V * V * x * y * x * y)
+  | 29 => (4 / 1440 : 𝕂) • (V * V * x * y * y * y)
+  | 30 => (-6 / 1440 : 𝕂) • (V * V * y * x * x * y)
+  | 31 => (-6 / 1440 : 𝕂) • (V * V * y * x * y * y)
+  | 32 => (-6 / 1440 : 𝕂) • (V * V * y * y * x * y)
+  | 33 => (-1 / 1440 : 𝕂) • (V * V * y * y * y * y)
+  | 34 => (4 / 1440 : 𝕂) • (V * y * x * x * V * y)
+  | 35 => (4 / 1440 : 𝕂) • (V * y * x * V * x * y)
+  | 36 => (-6 / 1440 : 𝕂) • (V * y * x * V * y * y)
+  | 37 => (24 / 1440 : 𝕂) • (V * y * x * y * V * y)
+  | 38 => (4 / 1440 : 𝕂) • (V * y * V * x * x * y)
+  | 39 => (-6 / 1440 : 𝕂) • (V * y * V * x * y * y)
+  | 40 => (24 / 1440 : 𝕂) • (V * y * V * y * x * y)
+  | 41 => (4 / 1440 : 𝕂) • (V * y * V * y * y * y)
+  | 42 => (-6 / 1440 : 𝕂) • (V * y * y * x * V * y)
+  | 43 => (-6 / 1440 : 𝕂) • (V * y * y * V * x * y)
+  | 44 => (-6 / 1440 : 𝕂) • (V * y * y * V * y * y)
+  | 45 => (4 / 1440 : 𝕂) • (V * y * y * y * V * y)
+  | 46 => (-4 / 1440 : 𝕂) • (y * x * x * V * y * V)
+  | 47 => (6 / 1440 : 𝕂) • (y * x * x * y * V * V)
+  | 48 => (-4 / 1440 : 𝕂) • (y * x * V * x * y * V)
+  | 49 => (-4 / 1440 : 𝕂) • (y * x * V * V * y * x)
+  | 50 => (6 / 1440 : 𝕂) • (y * x * V * y * x * V)
+  | 51 => (6 / 1440 : 𝕂) • (y * x * V * y * V * x)
+  | 52 => (6 / 1440 : 𝕂) • (y * x * V * y * y * V)
+  | 53 => (-4 / 1440 : 𝕂) • (y * x * y * x * V * V)
+  | 54 => (-4 / 1440 : 𝕂) • (y * x * y * V * x * V)
+  | 55 => (-4 / 1440 : 𝕂) • (y * x * y * V * V * x)
+  | 56 => (-24 / 1440 : 𝕂) • (y * x * y * V * y * V)
+  | 57 => (6 / 1440 : 𝕂) • (y * x * y * y * V * V)
+  | 58 => (-4 / 1440 : 𝕂) • (y * V * x * x * y * V)
+  | 59 => (-4 / 1440 : 𝕂) • (y * V * x * V * y * x)
+  | 60 => (6 / 1440 : 𝕂) • (y * V * x * y * x * V)
+  | 61 => (6 / 1440 : 𝕂) • (y * V * x * y * V * x)
+  | 62 => (6 / 1440 : 𝕂) • (y * V * x * y * y * V)
+  | 63 => (-4 / 1440 : 𝕂) • (y * V * V * x * y * x)
+  | 64 => (6 / 1440 : 𝕂) • (y * V * V * y * x * x)
+  | 65 => (6 / 1440 : 𝕂) • (y * V * V * y * y * x)
+  | 66 => (-4 / 1440 : 𝕂) • (y * V * y * x * x * V)
+  | 67 => (-4 / 1440 : 𝕂) • (y * V * y * x * V * x)
+  | 68 => (-24 / 1440 : 𝕂) • (y * V * y * x * y * V)
+  | 69 => (-4 / 1440 : 𝕂) • (y * V * y * V * x * x)
+  | 70 => (-24 / 1440 : 𝕂) • (y * V * y * V * y * x)
+  | 71 => (6 / 1440 : 𝕂) • (y * V * y * y * x * V)
+  | 72 => (6 / 1440 : 𝕂) • (y * V * y * y * V * x)
+  | 73 => (-4 / 1440 : 𝕂) • (y * V * y * y * y * V)
+  | 74 => (1 / 1440 : 𝕂) • (y * y * x * x * V * V)
+  | 75 => (1 / 1440 : 𝕂) • (y * y * x * V * x * V)
+  | 76 => (1 / 1440 : 𝕂) • (y * y * x * V * V * x)
+  | 77 => (6 / 1440 : 𝕂) • (y * y * x * V * y * V)
+  | 78 => (6 / 1440 : 𝕂) • (y * y * x * y * V * V)
+  | 79 => (1 / 1440 : 𝕂) • (y * y * V * x * x * V)
+  | 80 => (1 / 1440 : 𝕂) • (y * y * V * x * V * x)
+  | 81 => (6 / 1440 : 𝕂) • (y * y * V * x * y * V)
+  | 82 => (1 / 1440 : 𝕂) • (y * y * V * V * x * x)
+  | 83 => (6 / 1440 : 𝕂) • (y * y * V * V * y * x)
+  | 84 => (6 / 1440 : 𝕂) • (y * y * V * y * x * V)
+  | 85 => (6 / 1440 : 𝕂) • (y * y * V * y * V * x)
+  | 86 => (6 / 1440 : 𝕂) • (y * y * V * y * y * V)
+  | 87 => (-4 / 1440 : 𝕂) • (y * y * y * x * V * V)
+  | 88 => (-4 / 1440 : 𝕂) • (y * y * y * V * x * V)
+  | 89 => (-4 / 1440 : 𝕂) • (y * y * y * V * V * x)
+  | 90 => (-4 / 1440 : 𝕂) • (y * y * y * V * y * V)
+  | 91 => (1 / 1440 : 𝕂) • (y * y * y * y * V * V)
+  | _ => 0
+
+/-- `Fin 92`-indexed wrapper for `BchSexticTermTaylor2Remainder2VTermN`. -/
+private noncomputable def BchSexticTermTaylor2Remainder2VTerm (x V y : 𝔸) (i : Fin 92) : 𝔸 :=
+  BchSexticTermTaylor2Remainder2VTermN (𝕂 := 𝕂) x V y i.val
+
+-- The explicit `bch_sextic_term_taylor2_remainder_2V` def equals the `Finset.sum` form.
+set_option maxHeartbeats 16000000 in
+set_option maxRecDepth 2000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private theorem bch_sextic_term_taylor2_remainder_2V_eq_sum (x V y : 𝔸) :
+    bch_sextic_term_taylor2_remainder_2V 𝕂 x V y = ∑ i : Fin 92, BchSexticTermTaylor2Remainder2VTerm (𝕂 := 𝕂) x V y i := by
+  unfold bch_sextic_term_taylor2_remainder_2V BchSexticTermTaylor2Remainder2VTerm
+  rw [Fin.sum_univ_eq_sum_range (fun k => BchSexticTermTaylor2Remainder2VTermN (𝕂 := 𝕂) x V y k)]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero,
+    BchSexticTermTaylor2Remainder2VTermN, zero_add]
+
+-- Per-index uniform bound: ‖BchSexticTermTaylor2Remainder2VTerm x V y i‖ ≤ (24/1440) · Vn² · M⁴.
+set_option maxHeartbeats 64000000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private lemma BchSexticTermTaylor2Remainder2VTerm_norm_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ∀ i : Fin 92, ‖BchSexticTermTaylor2Remainder2VTerm (𝕂 := 𝕂) x V y i‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 := fun i =>
+  match i with
+  | ⟨0, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (x * x * V * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (x * x * V * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖x * x * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * x * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨1, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * x * V * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * x * V * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * x * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * x * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨2, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * x * y * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * x * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * x * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * x * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨3, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (x * V * x * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (x * V * x * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖x * V * x * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * x * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨4, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * V * x * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * V * x * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * V * x * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * x * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨5, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (x * V * V * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (x * V * V * x * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖x * V * V * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * V * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨6, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * V * V * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * V * V * y * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * V * V * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * V * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨7, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * V * V * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * V * V * y * y * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * V * V * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * V * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨8, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * V * y * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * V * y * x * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * V * y * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * y * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨9, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * V * y * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * V * y * V * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * V * y * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * y * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨10, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * V * y * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * V * y * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * V * y * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * y * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨11, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * V * y * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * V * y * y * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * V * y * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * y * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨12, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * y * x * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * y * x * V * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * y * x * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * x * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨13, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * y * V * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * y * V * x * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * y * V * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * V * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨14, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * y * V * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * y * V * V * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * y * V * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * V * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨15, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * y * V * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * y * V * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * y * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨16, _⟩ =>
+    show ‖(24 / 1440 : 𝕂) • (x * y * V * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(24 / 1440 : 𝕂) • (x * y * V * y * V * y)‖
+          ≤ ‖(24 / 1440 : 𝕂)‖ * ‖x * y * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨17, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * y * y * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * y * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * y * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨18, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * x * x * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * x * x * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * x * x * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * x * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨19, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * x * x * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * x * x * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * x * x * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * x * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨20, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * x * V * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * x * V * x * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * x * V * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * V * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨21, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * x * V * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * x * V * y * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * x * V * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * V * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨22, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * x * V * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * x * V * y * y * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * x * V * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * V * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨23, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * x * y * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * x * y * x * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * x * y * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * y * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨24, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * x * y * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * x * y * V * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * x * y * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * y * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨25, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * x * y * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * x * y * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * x * y * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * y * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨26, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * x * y * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * x * y * y * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * x * y * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * y * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨27, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * V * x * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * V * x * x * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * V * x * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * x * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖x‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨28, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * x * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * x * y * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * x * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * x * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨29, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * x * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * x * y * y * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * x * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * x * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨30, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * x * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * x * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * x * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * x * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨31, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * x * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨32, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * y * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨33, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * V * y * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * V * y * y * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * V * y * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨34, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * x * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * x * x * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * x * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * x * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖x‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨35, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * x * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * x * V * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * x * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * x * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨36, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * x * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * x * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * x * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * x * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨37, _⟩ =>
+    show ‖(24 / 1440 : 𝕂) • (V * y * x * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(24 / 1440 : 𝕂) • (V * y * x * y * V * y)‖
+          ≤ ‖(24 / 1440 : 𝕂)‖ * ‖V * y * x * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * x * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨38, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * V * x * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * V * x * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * V * x * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * x * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨39, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * V * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * V * x * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * V * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨40, _⟩ =>
+    show ‖(24 / 1440 : 𝕂) • (V * y * V * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(24 / 1440 : 𝕂) • (V * y * V * y * x * y)‖
+          ≤ ‖(24 / 1440 : 𝕂)‖ * ‖V * y * V * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨41, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * V * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * V * y * y * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * V * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨42, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * y * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * y * x * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * y * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * y * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨43, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * y * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * y * V * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * y * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * y * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨44, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * y * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * y * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * y * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * y * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨45, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * y * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * y * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * y * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * y * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨46, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * x * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * x * V * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * x * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * x * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨47, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * x * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * x * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * x * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * x * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨48, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * V * x * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * V * x * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * V * x * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * x * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨49, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * V * V * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * V * V * y * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * V * V * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * V * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨50, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * V * y * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * V * y * x * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * V * y * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * y * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨51, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * V * y * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * V * y * V * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * V * y * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * y * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨52, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * V * y * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * V * y * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * V * y * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * y * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨53, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * y * x * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * y * x * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * y * x * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * x * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨54, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * y * V * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * y * V * x * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * y * V * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * V * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨55, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * y * V * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * y * V * V * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * y * V * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * V * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨56, _⟩ =>
+    show ‖(-24 / 1440 : 𝕂) • (y * x * y * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-24 / 1440 : 𝕂) • (y * x * y * V * y * V)‖
+          ≤ ‖(-24 / 1440 : 𝕂)‖ * ‖y * x * y * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨57, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * y * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * y * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * y * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨58, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * x * x * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * x * x * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * x * x * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * x * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖x‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨59, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * x * V * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * x * V * y * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * x * V * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * V * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨60, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * x * y * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * x * y * x * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * x * y * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * y * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨61, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * x * y * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * x * y * V * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * x * y * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * y * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨62, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * x * y * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * x * y * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * x * y * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * y * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨63, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * V * x * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * V * x * y * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * V * x * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * x * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨64, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * x * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * x * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * x * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * y * x * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨65, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * y * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * y * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨66, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * x * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * x * x * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * x * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * x * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨67, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * x * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * x * V * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * x * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * x * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨68, _⟩ =>
+    show ‖(-24 / 1440 : 𝕂) • (y * V * y * x * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-24 / 1440 : 𝕂) • (y * V * y * x * y * V)‖
+          ≤ ‖(-24 / 1440 : 𝕂)‖ * ‖y * V * y * x * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * x * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨69, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * V * x * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * V * x * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * V * x * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * V * x * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨70, _⟩ =>
+    show ‖(-24 / 1440 : 𝕂) • (y * V * y * V * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-24 / 1440 : 𝕂) • (y * V * y * V * y * x)‖
+          ≤ ‖(-24 / 1440 : 𝕂)‖ * ‖y * V * y * V * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * V * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨71, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * y * y * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * y * y * x * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * y * y * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * y * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨72, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * y * y * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * y * y * V * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * y * y * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * y * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨73, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * y * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * y * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * y * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * y * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨74, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * x * x * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * x * x * V * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * x * x * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * x * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖x‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨75, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * x * V * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * x * V * x * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * x * V * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * V * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨76, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * x * V * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * x * V * V * x)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * x * V * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * V * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨77, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * x * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * x * V * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * x * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨78, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * x * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * x * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * x * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨79, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * x * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * x * x * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * x * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * x * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨80, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * x * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * x * V * x)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * x * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * x * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨81, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * x * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * x * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * x * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * x * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨82, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * V * x * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * V * x * x)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * V * x * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * V * x * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨83, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * V * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * V * y * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * V * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * V * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨84, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * y * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * y * x * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * y * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * y * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨85, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * y * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * y * V * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * y * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * y * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨86, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * y * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * y * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * y * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * y * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨87, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * y * y * x * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * y * y * x * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * y * y * x * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * x * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨88, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * y * y * V * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * y * y * V * x * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * y * y * V * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * V * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨89, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * y * y * V * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * y * y * V * V * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * y * y * V * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * V * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨90, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * y * y * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * y * y * V * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * y * y * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * M * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨91, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * y * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * y * y * V * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * y * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * M * Vn * Vn) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨_ + 92, h⟩ => absurd h (by omega)
+
+set_option maxHeartbeats 800000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+/-- **Per-k norm bound for `bch_sextic_term_taylor2_remainder_2V`**:
+`‖bch_sextic_term_taylor2_remainder_2V(x, V, y)‖ ≤ (2208/1440) · Vn² · M⁴` for `Vn = ‖V‖` and
+`M ≥ ‖x‖, ‖V‖, ‖y‖`. -/
+theorem norm_bch_sextic_term_taylor2_remainder_2V_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ‖bch_sextic_term_taylor2_remainder_2V 𝕂 x V y‖ ≤ (2208 / 1440 : ℝ) * Vn^2 * M^4 := by
+  rw [bch_sextic_term_taylor2_remainder_2V_eq_sum]
+  calc ‖∑ i : Fin 92, BchSexticTermTaylor2Remainder2VTerm (𝕂 := 𝕂) x V y i‖
+      ≤ ∑ i : Fin 92, ‖BchSexticTermTaylor2Remainder2VTerm (𝕂 := 𝕂) x V y i‖ := norm_sum_le _ _
+    _ ≤ ∑ _i : Fin 92, (24 / 1440 : ℝ) * Vn^2 * M^4 :=
+        Finset.sum_le_sum (fun i _ => BchSexticTermTaylor2Remainder2VTerm_norm_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn i)
+    _ = 92 * ((24 / 1440 : ℝ) * Vn^2 * M^4) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+    _ = (2208 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+
+-- Per-Nat-index family for `bch_sextic_term_taylor2_remainder_3V`.
+set_option maxHeartbeats 1600000 in
+private noncomputable def BchSexticTermTaylor2Remainder3VTermN (x V y : 𝔸) : Nat → 𝔸
+  | 0 => (-1 / 1440 : 𝕂) • (x * V * V * V * y * y)
+  | 1 => (4 / 1440 : 𝕂) • (x * V * V * y * V * y)
+  | 2 => (-6 / 1440 : 𝕂) • (x * V * y * V * V * y)
+  | 3 => (4 / 1440 : 𝕂) • (x * y * V * V * V * y)
+  | 4 => (-1 / 1440 : 𝕂) • (V * x * V * V * y * y)
+  | 5 => (4 / 1440 : 𝕂) • (V * x * V * y * V * y)
+  | 6 => (-6 / 1440 : 𝕂) • (V * x * y * V * V * y)
+  | 7 => (-1 / 1440 : 𝕂) • (V * V * x * V * y * y)
+  | 8 => (4 / 1440 : 𝕂) • (V * V * x * y * V * y)
+  | 9 => (-1 / 1440 : 𝕂) • (V * V * V * x * y * y)
+  | 10 => (4 / 1440 : 𝕂) • (V * V * V * y * x * y)
+  | 11 => (4 / 1440 : 𝕂) • (V * V * V * y * y * y)
+  | 12 => (-6 / 1440 : 𝕂) • (V * V * y * x * V * y)
+  | 13 => (-6 / 1440 : 𝕂) • (V * V * y * V * x * y)
+  | 14 => (-6 / 1440 : 𝕂) • (V * V * y * V * y * y)
+  | 15 => (-6 / 1440 : 𝕂) • (V * V * y * y * V * y)
+  | 16 => (4 / 1440 : 𝕂) • (V * y * x * V * V * y)
+  | 17 => (4 / 1440 : 𝕂) • (V * y * V * x * V * y)
+  | 18 => (4 / 1440 : 𝕂) • (V * y * V * V * x * y)
+  | 19 => (-6 / 1440 : 𝕂) • (V * y * V * V * y * y)
+  | 20 => (24 / 1440 : 𝕂) • (V * y * V * y * V * y)
+  | 21 => (-6 / 1440 : 𝕂) • (V * y * y * V * V * y)
+  | 22 => (-4 / 1440 : 𝕂) • (y * x * V * V * y * V)
+  | 23 => (6 / 1440 : 𝕂) • (y * x * V * y * V * V)
+  | 24 => (-4 / 1440 : 𝕂) • (y * x * y * V * V * V)
+  | 25 => (-4 / 1440 : 𝕂) • (y * V * x * V * y * V)
+  | 26 => (6 / 1440 : 𝕂) • (y * V * x * y * V * V)
+  | 27 => (-4 / 1440 : 𝕂) • (y * V * V * x * y * V)
+  | 28 => (-4 / 1440 : 𝕂) • (y * V * V * V * y * x)
+  | 29 => (6 / 1440 : 𝕂) • (y * V * V * y * x * V)
+  | 30 => (6 / 1440 : 𝕂) • (y * V * V * y * V * x)
+  | 31 => (6 / 1440 : 𝕂) • (y * V * V * y * y * V)
+  | 32 => (-4 / 1440 : 𝕂) • (y * V * y * x * V * V)
+  | 33 => (-4 / 1440 : 𝕂) • (y * V * y * V * x * V)
+  | 34 => (-4 / 1440 : 𝕂) • (y * V * y * V * V * x)
+  | 35 => (-24 / 1440 : 𝕂) • (y * V * y * V * y * V)
+  | 36 => (6 / 1440 : 𝕂) • (y * V * y * y * V * V)
+  | 37 => (1 / 1440 : 𝕂) • (y * y * x * V * V * V)
+  | 38 => (1 / 1440 : 𝕂) • (y * y * V * x * V * V)
+  | 39 => (1 / 1440 : 𝕂) • (y * y * V * V * x * V)
+  | 40 => (1 / 1440 : 𝕂) • (y * y * V * V * V * x)
+  | 41 => (6 / 1440 : 𝕂) • (y * y * V * V * y * V)
+  | 42 => (6 / 1440 : 𝕂) • (y * y * V * y * V * V)
+  | 43 => (-4 / 1440 : 𝕂) • (y * y * y * V * V * V)
+  | _ => 0
+
+/-- `Fin 44`-indexed wrapper for `BchSexticTermTaylor2Remainder3VTermN`. -/
+private noncomputable def BchSexticTermTaylor2Remainder3VTerm (x V y : 𝔸) (i : Fin 44) : 𝔸 :=
+  BchSexticTermTaylor2Remainder3VTermN (𝕂 := 𝕂) x V y i.val
+
+-- The explicit `bch_sextic_term_taylor2_remainder_3V` def equals the `Finset.sum` form.
+set_option maxHeartbeats 16000000 in
+set_option maxRecDepth 2000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private theorem bch_sextic_term_taylor2_remainder_3V_eq_sum (x V y : 𝔸) :
+    bch_sextic_term_taylor2_remainder_3V 𝕂 x V y = ∑ i : Fin 44, BchSexticTermTaylor2Remainder3VTerm (𝕂 := 𝕂) x V y i := by
+  unfold bch_sextic_term_taylor2_remainder_3V BchSexticTermTaylor2Remainder3VTerm
+  rw [Fin.sum_univ_eq_sum_range (fun k => BchSexticTermTaylor2Remainder3VTermN (𝕂 := 𝕂) x V y k)]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero,
+    BchSexticTermTaylor2Remainder3VTermN, zero_add]
+
+-- Per-index uniform bound: ‖BchSexticTermTaylor2Remainder3VTerm x V y i‖ ≤ (24/1440) · Vn² · M⁴.
+set_option maxHeartbeats 64000000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private lemma BchSexticTermTaylor2Remainder3VTerm_norm_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ∀ i : Fin 44, ‖BchSexticTermTaylor2Remainder3VTerm (𝕂 := 𝕂) x V y i‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 := fun i =>
+  match i with
+  | ⟨0, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (x * V * V * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (x * V * V * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖x * V * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨1, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * V * V * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * V * V * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * V * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨2, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (x * V * y * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (x * V * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖x * V * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * V * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨3, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (x * y * V * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (x * y * V * V * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖x * y * V * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖x * y * V * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨4, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * x * V * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * x * V * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * x * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨5, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * x * V * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * x * V * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * x * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨6, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * x * y * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * x * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * x * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * x * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨7, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * V * x * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * V * x * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * V * x * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * x * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨8, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * x * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * x * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * x * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * x * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨9, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * V * V * x * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * V * V * x * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * V * V * x * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * V * x * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨10, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * V * y * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * V * y * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * V * y * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * V * y * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨11, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * V * y * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * V * y * y * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * V * y * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * V * y * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨12, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * x * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨13, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * V * x * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨14, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨15, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * y * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * V * y * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨16, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * x * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * x * V * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * x * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * x * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨17, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * V * x * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * V * x * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * V * x * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * x * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨18, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * V * V * x * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * V * V * x * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * V * V * x * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * V * x * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨19, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * V * V * y * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * V * V * y * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨20, _⟩ =>
+    show ‖(24 / 1440 : 𝕂) • (V * y * V * y * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(24 / 1440 : 𝕂) • (V * y * V * y * V * y)‖
+          ≤ ‖(24 / 1440 : 𝕂)‖ * ‖V * y * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨21, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * y * y * V * V * y)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * y * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * y * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖V * y * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (Vn * M * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨22, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * V * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * V * V * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * V * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨23, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * x * V * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * x * V * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * x * V * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * V * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨24, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * x * y * V * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * x * y * V * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * x * y * V * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * x * y * V * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨25, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * x * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * x * V * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * x * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨26, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * x * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * x * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * x * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * x * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨27, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * V * x * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * V * x * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * V * x * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * x * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨28, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * V * V * y * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * V * V * y * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * V * V * y * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * V * y * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨29, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * x * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * y * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨30, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * V * x)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * y * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨31, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * V * y * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨32, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * x * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * x * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * x * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * x * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨33, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * V * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * V * x * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * V * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * V * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨34, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * V * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * V * V * x)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * V * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * V * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨35, _⟩ =>
+    show ‖(-24 / 1440 : 𝕂) • (y * V * y * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-24 / 1440 : 𝕂) • (y * V * y * V * y * V)‖
+          ≤ ‖(-24 / 1440 : 𝕂)‖ * ‖y * V * y * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨36, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * y * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * y * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * y * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * V * y * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * Vn * M * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨37, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * x * V * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * x * V * V * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * x * V * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * x * V * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖x‖ * ‖V‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨38, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * x * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * x * V * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * x * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * x * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖x‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨39, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * V * x * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * V * x * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * V * x * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * V * x * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖x‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨40, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * V * V * x)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * V * V * x)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * V * V * x‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * V * V * x‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖x‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨41, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * V * y * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * V * y * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨42, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * y * V * y * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * y * V * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * y * V * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * V * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * Vn * M * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨43, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * y * y * V * V * V)‖ ≤ (24 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * y * y * V * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * y * y * V * V * V‖ := norm_smul_le _ _
+        _ ≤ (24 / 1440 : ℝ) * ‖y * y * y * V * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (24 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (24 / 1440 : ℝ) * (M * M * M * Vn * Vn * M) := by gcongr
+        _ = (24 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨_ + 44, h⟩ => absurd h (by omega)
+
+set_option maxHeartbeats 800000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+/-- **Per-k norm bound for `bch_sextic_term_taylor2_remainder_3V`**:
+`‖bch_sextic_term_taylor2_remainder_3V(x, V, y)‖ ≤ (1056/1440) · Vn² · M⁴` for `Vn = ‖V‖` and
+`M ≥ ‖x‖, ‖V‖, ‖y‖`. -/
+theorem norm_bch_sextic_term_taylor2_remainder_3V_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ‖bch_sextic_term_taylor2_remainder_3V 𝕂 x V y‖ ≤ (1056 / 1440 : ℝ) * Vn^2 * M^4 := by
+  rw [bch_sextic_term_taylor2_remainder_3V_eq_sum]
+  calc ‖∑ i : Fin 44, BchSexticTermTaylor2Remainder3VTerm (𝕂 := 𝕂) x V y i‖
+      ≤ ∑ i : Fin 44, ‖BchSexticTermTaylor2Remainder3VTerm (𝕂 := 𝕂) x V y i‖ := norm_sum_le _ _
+    _ ≤ ∑ _i : Fin 44, (24 / 1440 : ℝ) * Vn^2 * M^4 :=
+        Finset.sum_le_sum (fun i _ => BchSexticTermTaylor2Remainder3VTerm_norm_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn i)
+    _ = 44 * ((24 / 1440 : ℝ) * Vn^2 * M^4) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+    _ = (1056 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+
+-- Per-Nat-index family for `bch_sextic_term_taylor2_remainder_4V`.
+set_option maxHeartbeats 1600000 in
+private noncomputable def BchSexticTermTaylor2Remainder4VTermN (x V y : 𝔸) : Nat → 𝔸
+  | 0 => (-1 / 1440 : 𝕂) • (V * V * V * V * y * y)
+  | 1 => (4 / 1440 : 𝕂) • (V * V * V * y * V * y)
+  | 2 => (-6 / 1440 : 𝕂) • (V * V * y * V * V * y)
+  | 3 => (4 / 1440 : 𝕂) • (V * y * V * V * V * y)
+  | 4 => (-4 / 1440 : 𝕂) • (y * V * V * V * y * V)
+  | 5 => (6 / 1440 : 𝕂) • (y * V * V * y * V * V)
+  | 6 => (-4 / 1440 : 𝕂) • (y * V * y * V * V * V)
+  | 7 => (1 / 1440 : 𝕂) • (y * y * V * V * V * V)
+  | _ => 0
+
+/-- `Fin 8`-indexed wrapper for `BchSexticTermTaylor2Remainder4VTermN`. -/
+private noncomputable def BchSexticTermTaylor2Remainder4VTerm (x V y : 𝔸) (i : Fin 8) : 𝔸 :=
+  BchSexticTermTaylor2Remainder4VTermN (𝕂 := 𝕂) x V y i.val
+
+-- The explicit `bch_sextic_term_taylor2_remainder_4V` def equals the `Finset.sum` form.
+set_option maxHeartbeats 16000000 in
+set_option maxRecDepth 2000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private theorem bch_sextic_term_taylor2_remainder_4V_eq_sum (x V y : 𝔸) :
+    bch_sextic_term_taylor2_remainder_4V 𝕂 x V y = ∑ i : Fin 8, BchSexticTermTaylor2Remainder4VTerm (𝕂 := 𝕂) x V y i := by
+  unfold bch_sextic_term_taylor2_remainder_4V BchSexticTermTaylor2Remainder4VTerm
+  rw [Fin.sum_univ_eq_sum_range (fun k => BchSexticTermTaylor2Remainder4VTermN (𝕂 := 𝕂) x V y k)]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero,
+    BchSexticTermTaylor2Remainder4VTermN, zero_add]
+
+-- Per-index uniform bound: ‖BchSexticTermTaylor2Remainder4VTerm x V y i‖ ≤ (6/1440) · Vn² · M⁴.
+set_option maxHeartbeats 64000000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+private lemma BchSexticTermTaylor2Remainder4VTerm_norm_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ∀ i : Fin 8, ‖BchSexticTermTaylor2Remainder4VTerm (𝕂 := 𝕂) x V y i‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 := fun i =>
+  match i with
+  | ⟨0, _⟩ =>
+    show ‖(-1 / 1440 : 𝕂) • (V * V * V * V * y * y)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-1 / 1440 : 𝕂) • (V * V * V * V * y * y)‖
+          ≤ ‖(-1 / 1440 : 𝕂)‖ * ‖V * V * V * V * y * y‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖V * V * V * V * y * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨1, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * V * V * y * V * y)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * V * V * y * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * V * V * y * V * y‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖V * V * V * y * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨2, _⟩ =>
+    show ‖(-6 / 1440 : 𝕂) • (V * V * y * V * V * y)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-6 / 1440 : 𝕂) • (V * V * y * V * V * y)‖
+          ≤ ‖(-6 / 1440 : 𝕂)‖ * ‖V * V * y * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖V * V * y * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (Vn * Vn * M * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨3, _⟩ =>
+    show ‖(4 / 1440 : 𝕂) • (V * y * V * V * V * y)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(4 / 1440 : 𝕂) • (V * y * V * V * V * y)‖
+          ≤ ‖(4 / 1440 : 𝕂)‖ * ‖V * y * V * V * V * y‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖V * y * V * V * V * y‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (Vn * M * Vn * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨4, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * V * V * y * V)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * V * V * y * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * V * V * y * V‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖y * V * V * V * y * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨5, _⟩ =>
+    show ‖(6 / 1440 : 𝕂) • (y * V * V * y * V * V)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(6 / 1440 : 𝕂) • (y * V * V * y * V * V)‖
+          ≤ ‖(6 / 1440 : 𝕂)‖ * ‖y * V * V * y * V * V‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖y * V * V * y * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (M * Vn * Vn * M * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨6, _⟩ =>
+    show ‖(-4 / 1440 : 𝕂) • (y * V * y * V * V * V)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(-4 / 1440 : 𝕂) • (y * V * y * V * V * V)‖
+          ≤ ‖(-4 / 1440 : 𝕂)‖ * ‖y * V * y * V * V * V‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖y * V * y * V * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖y‖ * ‖V‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (M * Vn * M * Vn * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨7, _⟩ =>
+    show ‖(1 / 1440 : 𝕂) • (y * y * V * V * V * V)‖ ≤ (6 / 1440 : ℝ) * Vn^2 * M^4 from by
+      calc ‖(1 / 1440 : 𝕂) • (y * y * V * V * V * V)‖
+          ≤ ‖(1 / 1440 : 𝕂)‖ * ‖y * y * V * V * V * V‖ := norm_smul_le _ _
+        _ ≤ (6 / 1440 : ℝ) * ‖y * y * V * V * V * V‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+            rw [norm_div]; simp [RCLike.norm_ofNat] <;> norm_num
+        _ ≤ (6 / 1440 : ℝ) * (‖y‖ * ‖y‖ * ‖V‖ * ‖V‖ * ‖V‖ * ‖V‖) := by
+            apply mul_le_mul_of_nonneg_left (norm_6prod_le _ _ _ _ _ _) (by positivity)
+        _ ≤ (6 / 1440 : ℝ) * (M * M * Vn * Vn * M * M) := by gcongr
+        _ = (6 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+  | ⟨_ + 8, h⟩ => absurd h (by omega)
+
+set_option maxHeartbeats 800000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+/-- **Per-k norm bound for `bch_sextic_term_taylor2_remainder_4V`**:
+`‖bch_sextic_term_taylor2_remainder_4V(x, V, y)‖ ≤ (48/1440) · Vn² · M⁴` for `Vn = ‖V‖` and
+`M ≥ ‖x‖, ‖V‖, ‖y‖`. -/
+theorem norm_bch_sextic_term_taylor2_remainder_4V_le (x V y : 𝔸) (M Vn : ℝ)
+    (hx_M : ‖x‖ ≤ M) (hV_Vn : ‖V‖ ≤ Vn) (hy_M : ‖y‖ ≤ M)
+    (hV_M : ‖V‖ ≤ M)
+    (hM_nn : 0 ≤ M) (hVn_nn : 0 ≤ Vn) :
+    ‖bch_sextic_term_taylor2_remainder_4V 𝕂 x V y‖ ≤ (48 / 1440 : ℝ) * Vn^2 * M^4 := by
+  rw [bch_sextic_term_taylor2_remainder_4V_eq_sum]
+  calc ‖∑ i : Fin 8, BchSexticTermTaylor2Remainder4VTerm (𝕂 := 𝕂) x V y i‖
+      ≤ ∑ i : Fin 8, ‖BchSexticTermTaylor2Remainder4VTerm (𝕂 := 𝕂) x V y i‖ := norm_sum_le _ _
+    _ ≤ ∑ _i : Fin 8, (6 / 1440 : ℝ) * Vn^2 * M^4 :=
+        Finset.sum_le_sum (fun i _ => BchSexticTermTaylor2Remainder4VTerm_norm_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn i)
+    _ = 8 * ((6 / 1440 : ℝ) * Vn^2 * M^4) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+    _ = (48 / 1440 : ℝ) * Vn^2 * M^4 := by ring
+
+set_option maxHeartbeats 800000 in
+omit [NormOneClass 𝔸] [CompleteSpace 𝔸] in
+/-- **Norm bound for `bch_sextic_term_taylor2_remainder`**:
+`‖bch_sextic_term_taylor2_remainder(x, V, y)‖ ≤ (3312/1440) · M⁴ · ‖V‖²`
+where `M = ‖x‖ + ‖V‖ + ‖y‖`.
+
+Combines the per-k=2, k=3, k=4 sub-piece bounds via triangle inequality.
+Constants: k=2 contributes 2208/1440, k=3 contributes 1056/1440, k=4 contributes
+48/1440; total = 3312/1440. -/
+theorem norm_bch_sextic_term_taylor2_remainder_le (x V y : 𝔸) :
+    ‖bch_sextic_term_taylor2_remainder 𝕂 x V y‖ ≤
+      (3312 / 1440 : ℝ) * (‖x‖ + ‖V‖ + ‖y‖)^4 * ‖V‖^2 := by
+  set M := ‖x‖ + ‖V‖ + ‖y‖ with hM_def
+  set Vn := ‖V‖ with hVn_def
+  have hM_nn : 0 ≤ M := by positivity
+  have hVn_nn : 0 ≤ Vn := norm_nonneg _
+  have hx_M : ‖x‖ ≤ M := by
+    rw [hM_def]; linarith [norm_nonneg V, norm_nonneg y]
+  have hV_M : ‖V‖ ≤ M := by
+    rw [hM_def]; linarith [norm_nonneg x, norm_nonneg y]
+  have hy_M : ‖y‖ ≤ M := by
+    rw [hM_def]; linarith [norm_nonneg x, norm_nonneg V]
+  have hV_Vn : ‖V‖ ≤ Vn := le_refl _
+  rw [bch_sextic_term_taylor2_remainder_split]
+  have h2 := norm_bch_sextic_term_taylor2_remainder_2V_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn
+  -- h2 : ‖_kV‖ ≤ (2208/1440) * Vn^2 * M^4
+  have h3 := norm_bch_sextic_term_taylor2_remainder_3V_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn
+  -- h3 : ‖_kV‖ ≤ (1056/1440) * Vn^2 * M^4
+  have h4 := norm_bch_sextic_term_taylor2_remainder_4V_le (𝕂 := 𝕂) x V y M Vn hx_M hV_Vn hy_M hV_M hM_nn hVn_nn
+  -- h4 : ‖_kV‖ ≤ (48/1440) * Vn^2 * M^4
+  calc ‖bch_sextic_term_taylor2_remainder_2V 𝕂 x V y +
+         bch_sextic_term_taylor2_remainder_3V 𝕂 x V y +
+         bch_sextic_term_taylor2_remainder_4V 𝕂 x V y‖
+      ≤ ‖bch_sextic_term_taylor2_remainder_2V 𝕂 x V y +
+         bch_sextic_term_taylor2_remainder_3V 𝕂 x V y‖ +
+        ‖bch_sextic_term_taylor2_remainder_4V 𝕂 x V y‖ := norm_add_le _ _
+    _ ≤ ‖bch_sextic_term_taylor2_remainder_2V 𝕂 x V y‖ +
+        ‖bch_sextic_term_taylor2_remainder_3V 𝕂 x V y‖ +
+        ‖bch_sextic_term_taylor2_remainder_4V 𝕂 x V y‖ := by
+        linarith [norm_add_le (bch_sextic_term_taylor2_remainder_2V 𝕂 x V y) (bch_sextic_term_taylor2_remainder_3V 𝕂 x V y)]
+    _ ≤ _ := by linarith [h2, h3, h4]
+
 /-! ### `bch_septic_term` — the τ⁷ coefficient of `bch(a, b)`
 
 Explicit 126-term polynomial in {a, b}, derived via the CAS pipeline at
