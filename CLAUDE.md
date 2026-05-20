@@ -59,6 +59,27 @@ CAS-generated via `scripts/gen_bch_sextic_term_taylor2.py`; the CAS
 `bch_sextic_term` (28 words, LCM 1440) matches the Lean def exactly and
 the decomp identity is CAS-verified before the Lean discharge.
 
+**Commit `9c63960` (k=6 Phase 2, ~2100 lines, `BCH/Basic.lean`)**:
+
+The k=6 analog of session 60's quintic Phase 2 norm bound. Structure
+(after `bch_sextic_term_taylor2_decomp`):
+* 3 per-k sub-defs `bch_sextic_term_taylor2_remainder_{2,3,4}V`
+  (92 + 44 + 8 = 144 terms).
+* `bch_sextic_term_taylor2_remainder_split` — additive identity.
+* Per-k Term families + per-i uniform bounds. For each word with k V's,
+  bound exactly 2 V-positions by `Vn = ‖V‖` and the remaining 4
+  positions (extra V's, x/y letters) by `M` — product is literally
+  `Vn²·M⁴` for all k.
+* `norm_bch_sextic_term_taylor2_remainder_le`:
+
+      ‖bch_sextic_term_taylor2_remainder(x, V, y)‖ ≤ (3312/1440)·M⁴·‖V‖²
+
+  where `M = ‖x‖ + ‖V‖ + ‖y‖`.
+
+CAS-generated via `scripts/gen_bch_sextic_term_taylor2_bound.py`; the
+per-k split (full 144-term remainder = 2V + 3V + 4V) is CAS-verified.
+`Basic.lean` build wall 9:53 (no slowdown despite +2100 lines).
+
 **Roadmap for the remaining τ⁷ discharge**:
 
 | Piece | Strategy | Status |
@@ -66,17 +87,18 @@ the decomp identity is CAS-verified before the Lean discharge.
 | d=7 P_3 C_5 | k=5 second-order Taylor | ✓ DONE (session 60) |
 | d=8 P_4 C_5 | k=5 framework (reuse) + Phase-3 specialization | ✓ DONE (session 61) |
 | d=8 Cross V₂·V₃ C_5 | bilinear — custom infrastructure | pending |
-| d=7/d=8 P_3 C_6 | k=6 Phase 1 ✓ (session 61); Phase 2 (bound) + Phase 3 (specialization) pending | in progress |
+| d=7/d=8 P_3 C_6 | k=6 Phase 1+2 ✓ (session 61); Phase 3 (specialization) pending | in progress |
 | d=8 P_2 C_7 | k=7 Phase 1+2 analog | pending |
 | Joint cancellation | operator-form matching identities | pending |
 | Final O(s⁹) assembly | discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
 
-Both single-V pieces that reuse the k=5 framework are now done. The k=6
-framework is started (Phase 1 done); the next step is Phase 2 (the
-`‖bch_sextic_term_taylor2_remainder‖ ≤ K·M⁴·‖V‖²` norm bound, ~1600-line
-CAS-generated analog of session 60's quintic Phase 2), then a
-Phase-3-style specialization for P_3 C_6 / P_2 C_6. The Cross V₂·V₃ piece
-is bilinear and needs custom infrastructure.
+Both single-V pieces that reuse the k=5 framework are done; the k=6
+framework is now complete (Phases 1+2). The next step is a Phase-3-style
+specialization (`septic_d8_P3_C6_lin_poly` / `septic_d7_P2_C6_lin_poly`
+`_eq_lin_diff` identity + `_residual_eq_taylor2` + norm bound, ~120 lines
+each — verify via CAS first that those polys equal
+`bch_sextic_term_lin_diff` at the appropriate specialization). The
+k=7 framework (P_2 C_7) and the bilinear Cross V₂·V₃ piece remain.
 
 Axiom count unchanged (still 2 scoped private axioms).
 
