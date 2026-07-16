@@ -233,6 +233,8 @@ def main():
         "every monomial with ≥1 V, ≥1 W and ≥3 substituted letters. Enables a "
         "`‖·‖ ≤ K·‖V‖·‖W‖·(‖V‖+‖W‖)·M²` bound (M = ‖x‖+‖V‖+‖W‖+‖y‖).")
 
+    print("set_option maxHeartbeats 4000000000 in")
+    print("set_option maxRecDepth 4000 in")
     print("/-- **Mixed second-difference (bilinear) matching identity for "
           "`bch_quintic_term`**:")
     print()

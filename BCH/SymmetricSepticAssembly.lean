@@ -1516,6 +1516,129 @@ theorem norm_septic_d8_cross_V2_V3_poly_le (a b : 𝔸) :
         add_le_add (norm_SepticD8CrossV2V3FirstSum_le a b) (norm_SepticD8CrossV2V3SecondSum_le a b)
     _ = (100224 / 1105920 : ℝ) * s^8 := by ring
 
+/-! ### Phase 3: d=8 Cross V₂·V₃ C_5 specialization (bilinear framework) -/
+
+set_option maxHeartbeats 4000000000 in
+/-- **Cross specialization identity**: `bch_quintic_term_bilin_diff` at
+`(x = ½a+b, V = ¼(ab−ba), W = bch_cubic_term(½a,b), y = ½a)` equals
+`septic_d8_cross_V2_V3_poly(a, b)`. CAS-verified deg-8 {a,b}-identity (174 terms). -/
+theorem septic_d8_cross_V2_V3_poly_eq_bilin_diff (a b : 𝔸) :
+    septic_d8_cross_V2_V3_poly 𝕂 a b =
+      bch_quintic_term_bilin_diff 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        ((4 : 𝕂)⁻¹ • (a * b - b * a))
+        (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  unfold septic_d8_cross_V2_V3_poly bch_quintic_term_bilin_diff bch_cubic_term
+  simp only [smul_sub, smul_add, smul_neg, smul_smul, mul_smul_comm,
+    smul_mul_assoc, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc,
+    neg_mul, mul_neg, neg_neg, sub_neg_eq_add, neg_smul]
+  match_scalars <;> ring
+
+set_option maxHeartbeats 64000000 in
+/-- **Cross residual identity**: the mixed second difference of `bch_quintic_term`
+at the Cross specialization, minus `septic_d8_cross_V2_V3_poly`, equals the
+specialized `bch_quintic_term_mixed2_remainder`. -/
+theorem septic_d8_cross_V2_V3_residual_eq_mixed2 (a b : 𝔸) :
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a)
+        + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) -
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a)) ((2 : 𝕂)⁻¹ • a) -
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) +
+    bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+    septic_d8_cross_V2_V3_poly 𝕂 a b =
+      bch_quintic_term_mixed2_remainder 𝕂 ((2 : 𝕂)⁻¹ • a + b)
+        ((4 : 𝕂)⁻¹ • (a * b - b * a))
+        (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) := by
+  have h_decomp := bch_quintic_term_bilin_decomp (𝕂 := 𝕂)
+    ((2 : 𝕂)⁻¹ • a + b) ((4 : 𝕂)⁻¹ • (a * b - b * a))
+    (bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a)
+  rw [septic_d8_cross_V2_V3_poly_eq_bilin_diff]
+  linear_combination (norm := abel) h_decomp
+
+set_option maxHeartbeats 64000000 in
+/-- **d=8 Cross V₂·V₃ C_5 residual norm bound** via the bilinear (mixed
+second-difference) framework. `‖residual‖ ≤ 2000·s⁹` for `s = ‖a‖+‖b‖ ≤ 1`.
+
+Bound chain: Phase 2 gives `‖mixed2_remainder(x,V,W,y)‖ ≤ (4488/720)·‖V‖·‖W‖·
+(‖V‖+‖W‖)·M²`, M = ‖x‖+‖V‖+‖W‖+‖y‖. At (V=V₂ deg2, W=V₃ deg3):
+‖V₂‖ ≤ s²/2, ‖V₃‖ ≤ 27s³/8, ‖x‖ ≤ 3s/2, ‖y‖ ≤ s/2 → M ≤ 6s,
+(‖V₂‖+‖V₃‖) ≤ 31s²/8. Product ≈ 1467·s⁹ ≤ 2000·s⁹. -/
+theorem norm_septic_d8_cross_V2_V3_residual_le (a b : 𝔸)
+    (hab : ‖a‖ + ‖b‖ ≤ 1) :
+    ‖bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a)
+        + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) -
+     bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + (4 : 𝕂)⁻¹ • (a * b - b * a)) ((2 : 𝕂)⁻¹ • a) -
+     bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b + bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) +
+     bch_quintic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a) -
+     septic_d8_cross_V2_V3_poly 𝕂 a b‖ ≤ 2000 * (‖a‖ + ‖b‖) ^ 9 := by
+  set s := ‖a‖ + ‖b‖ with hs_def
+  have hs_nn : 0 ≤ s := by positivity
+  have ha : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have hs1 : s ≤ 1 := hab
+  rw [septic_d8_cross_V2_V3_residual_eq_mixed2]
+  set x : 𝔸 := (2 : 𝕂)⁻¹ • a + b with hx_def
+  set V2 : 𝔸 := (4 : 𝕂)⁻¹ • (a * b - b * a) with hV2_def
+  set V3 : 𝔸 := bch_cubic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b with hV3_def
+  set y : 𝔸 := (2 : 𝕂)⁻¹ • a with hy_def
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by rw [norm_inv, RCLike.norm_ofNat]
+  have h_quarter_norm : ‖(4 : 𝕂)⁻¹‖ = (4 : ℝ)⁻¹ := by rw [norm_inv, RCLike.norm_ofNat]
+  have hhalf_a : ‖((2 : 𝕂)⁻¹ • a)‖ ≤ s / 2 := by
+    calc ‖((2 : 𝕂)⁻¹ • a)‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ ≤ (2 : ℝ)⁻¹ * s := by gcongr
+      _ = s / 2 := by ring
+  have hy : ‖y‖ ≤ s / 2 := hhalf_a
+  have hx : ‖x‖ ≤ 3 * s / 2 := by
+    calc ‖x‖ = ‖(2 : 𝕂)⁻¹ • a + b‖ := by rw [hx_def]
+      _ ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := norm_add_le _ _
+      _ ≤ s / 2 + s := by linarith
+      _ = 3 * s / 2 := by ring
+  have hV2 : ‖V2‖ ≤ s ^ 2 / 2 := by
+    have h1 : ‖a * b‖ ≤ s * s := le_trans (norm_mul_le _ _) (by gcongr)
+    have h2 : ‖b * a‖ ≤ s * s := le_trans (norm_mul_le _ _) (by gcongr)
+    have hcomm : ‖a * b - b * a‖ ≤ 2 * s ^ 2 := by
+      calc ‖a * b - b * a‖ ≤ ‖a * b‖ + ‖b * a‖ := norm_sub_le _ _
+        _ ≤ s * s + s * s := by linarith
+        _ = 2 * s ^ 2 := by ring
+    calc ‖V2‖ = ‖(4 : 𝕂)⁻¹ • (a * b - b * a)‖ := by rw [hV2_def]
+      _ ≤ ‖(4 : 𝕂)⁻¹‖ * ‖a * b - b * a‖ := norm_smul_le _ _
+      _ = (4 : ℝ)⁻¹ * ‖a * b - b * a‖ := by rw [h_quarter_norm]
+      _ ≤ (4 : ℝ)⁻¹ * (2 * s ^ 2) := by gcongr
+      _ = s ^ 2 / 2 := by ring
+  have hV3 : ‖V3‖ ≤ (27 / 8) * s ^ 3 := by
+    have h1 : ‖V3‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 3 := by
+      rw [hV3_def]; exact norm_bch_cubic_term_le _ _
+    have h2 : ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ ≤ 3 * s / 2 := by linarith
+    have h2_nn : 0 ≤ ‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖ := by positivity
+    calc ‖V3‖ ≤ (‖((2 : 𝕂)⁻¹ • a)‖ + ‖b‖) ^ 3 := h1
+      _ ≤ (3 * s / 2) ^ 3 := by gcongr
+      _ = (27 / 8) * s ^ 3 := by ring
+  have h_phase2 := norm_bch_quintic_term_mixed2_remainder_le (𝕂 := 𝕂) x V2 V3 y
+  set M := ‖x‖ + ‖V2‖ + ‖V3‖ + ‖y‖ with hM_def
+  have hM_nn : 0 ≤ M := by rw [hM_def]; positivity
+  have hs2_le : s ^ 2 ≤ s := by nlinarith [hs_nn, hs1]
+  have hs3_le : s ^ 3 ≤ s := by nlinarith [hs_nn, hs1]
+  have hs3_le2 : s ^ 3 ≤ s ^ 2 := by nlinarith [hs_nn, hs1]
+  have hV2' : ‖V2‖ ≤ s / 2 := by nlinarith [hV2, hs2_le]
+  have hV3' : ‖V3‖ ≤ (27 / 8) * s := by nlinarith [hV3, hs3_le]
+  have hV3_s2 : ‖V3‖ ≤ (27 / 8) * s ^ 2 := by nlinarith [hV3, hs3_le2]
+  have hM_le : M ≤ 6 * s := by rw [hM_def]; linarith [hx, hV2', hV3', hy]
+  have hM2 : M ^ 2 ≤ 36 * s ^ 2 := by
+    calc M ^ 2 ≤ (6 * s) ^ 2 := by apply pow_le_pow_left₀ hM_nn hM_le
+      _ = 36 * s ^ 2 := by ring
+  have hsum : ‖V2‖ + ‖V3‖ ≤ (31 / 8) * s ^ 2 := by linarith [hV2, hV3_s2]
+  have hV2_nn : 0 ≤ ‖V2‖ := norm_nonneg _
+  have hV3_nn : 0 ≤ ‖V3‖ := norm_nonneg _
+  have hM2_nn : 0 ≤ M ^ 2 := by positivity
+  have hs9_nn : 0 ≤ s ^ 9 := by positivity
+  calc ‖bch_quintic_term_mixed2_remainder 𝕂 x V2 V3 y‖
+      ≤ (4488 / 720 : ℝ) * (‖V2‖ * ‖V3‖ * (‖V2‖ + ‖V3‖) *
+          (‖x‖ + ‖V2‖ + ‖V3‖ + ‖y‖) ^ 2) := h_phase2
+    _ = (4488 / 720 : ℝ) * (‖V2‖ * ‖V3‖ * (‖V2‖ + ‖V3‖) * M ^ 2) := by rw [hM_def]
+    _ ≤ (4488 / 720 : ℝ) * ((s ^ 2 / 2) * ((27 / 8) * s ^ 3) *
+          ((31 / 8) * s ^ 2) * (36 * s ^ 2)) := by gcongr
+    _ = (469557 / 320 : ℝ) * s ^ 9 := by ring
+    _ ≤ 2000 * s ^ 9 := by nlinarith [hs9_nn]
+
 
 
 /-! ## Norm bounds for the smaller d8 pieces (2 cross + 1 Dynkin)
