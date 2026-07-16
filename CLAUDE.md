@@ -1,6 +1,61 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
 
+## Status (session 66, 2026-07-17) — Cross V₂·V₃ bilinear residual framework COMPLETE (Phases 1+2+3)
+
+Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
+(unchanged): `norm_septic_match_residual_le_axiom` (`Suzuki5Quintic.lean:4459`),
+`symmetric_bch_septic_sub_poly_axiom` (`SymmetricSepticAssembly.lean`, ~11369
+after this session's +123).
+
+**The "Cross gap" of the τ⁷ roadmap is closed** — the bilinear
+mixed-second-difference residual framework now gives an honest `O(s⁹)`
+*residual* bound for the Cross V₂·V₃ C_5 piece, the bilinear analog of the
+5 single-V pieces. Committed as `9e35aee` (Phases 1+2+3 together; Phase-1
+generator+CAS were pre-committed in `191c487`).
+
+* **Phase 1** (`BCH/Basic.lean`, part of +3885) — `bch_quintic_term_bilin_diff`
+  (exactly 1 V + 1 W, 140 terms), `bch_quintic_term_mixed2_remainder`
+  (≥1 V ∧ ≥1 W, 250 terms), decomp `bch_quintic_term_bilin_decomp`:
+  `bch5(x+V+W,y) − bch5(x+V,y) − bch5(x+W,y) + bch5(x,y) = bilin_diff +
+  mixed2_remainder`.
+* **Phase 2** (`BCH/Basic.lean`) — `norm_bch_quintic_term_mixed2_remainder_le`:
+  `‖mixed2_remainder‖ ≤ (4488/720)·‖V‖·‖W‖·(‖V‖+‖W‖)·M²`, M = ‖x‖+‖V‖+‖W‖+‖y‖.
+  Every word has ≥3 substituted letters → 1 V→‖V‖, 1 W→‖W‖, third special→
+  (‖V‖+‖W‖), rest→M. Chunked into 3 sub-defs + split identity.
+* **Phase 3** (`BCH/SymmetricSepticAssembly.lean`, +123) — specialization at
+  `(x,V,W,y) = (½a+b, ¼(ab−ba), bch_cubic_term(½a,b), ½a)`:
+  `septic_d8_cross_V2_V3_poly_eq_bilin_diff` (CAS-verified deg-8, 174 terms),
+  `septic_d8_cross_V2_V3_residual_eq_mixed2`, and
+  **`norm_septic_d8_cross_V2_V3_residual_le`**: `‖residual‖ ≤ 2000·s⁹`
+  (honest `O(s⁹)`; actual `469557/320·s⁹`) for `s = ‖a‖+‖b‖ ≤ 1`.
+
+**Verification**: full library builds green via `scripts/build_safe.sh`
+(13 modules, sequential). `#print axioms` confirms the new residual bound is
+axiom-free (`propext, Classical.choice, Quot.sound` only); the τ⁷ headline
+`suzuki5_log_product_septic_at_suzukiP` still depends on exactly the 2 septic
+axioms; the τ⁵ chain stays axiom-free. Build note: `bch_quintic_term_bilin_decomp`
+and `bch_quintic_term_mixed2_remainder_split` needed `set_option maxRecDepth 4000`
+— the 4-term second-difference `simp`/`match_scalars` recurses deeper in the
+mid-`Basic` context than in a fresh standalone file (both generators now emit it).
+
+**Remaining roadmap to 0 axioms:**
+
+| Piece | Status |
+|-------|--------|
+| 5 single-V τ⁷ pieces | ✓ DONE (s60–64) |
+| d=8 Cross V₂·V₃ direct poly bounds + d7 op-form | ✓ DONE (s65) |
+| d=8 Cross V₂·V₃ bilinear **residual** framework (Phases 1+2+3) → `norm_septic_d8_cross_V2_V3_residual_le` | ✓ DONE (s66) |
+| τ⁷ joint cross-group cancellation (operator-form matching, combining the 5 single-V + Cross residuals with the group bounds) | pending (next) |
+| Final `O(s⁹)` assembly → discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
+| `norm_septic_match_residual_le_axiom` (deg-7 Hall-basis matching, ~4–6k lines) | pending (independent) |
+
+All per-piece residual bounds (5 single-V + Cross) are now proved; what
+remains for `symmetric_bch_septic_sub_poly_axiom` is the joint cross-group
+cancellation (operator-form matching identities) that combines them with the
+already-proved group bounds, then the final `O(s⁹)` assembly wiring
+`norm_symmetric_bch_septic_sub_poly_le` (currently a one-line `:= <axiom>`).
+
 ## Status (session 65, 2026-07-16) — full-project audit; SymmetricQuintic split 4 ways; Cross V₂·V₃ direct bounds in place
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
