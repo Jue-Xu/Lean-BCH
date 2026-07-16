@@ -47,9 +47,18 @@ polynomial norm bounds `norm_septic_d7_cross_V2_V3_poly_le`
 `septic_d7_cross_V2_V3_op_form` (`PhaseBC:4175`). What is still MISSING (the
 real Cross gap): the bilinear **mixed-second-difference residual** framework
 (a `bch_quintic_term_bilin_diff` analog of `bch_quintic_term_lin_diff`) that
-would give an `O(s⁹)` *residual* like the 5 single-V pieces. The CAS design
-for it is validated in the uncommitted
-`scripts/verify_d8_cross_V2_V3_bilin.py`; the Lean is not yet written.
+gives an `O(s⁹)` *residual* like the 5 single-V pieces. **Phase 1 is now
+built + verified**: `scripts/gen_bch_quintic_term_bilin.py` emits
+`bch_quintic_term_bilin_diff` (140 terms) + `bch_quintic_term_mixed2_remainder`
+(250 terms) + the mixed second-difference decomp identity
+`bch_quintic_term_bilin_decomp`. CAS-validated
+(`scripts/verify_d8_cross_V2_V3_bilin.py` confirms `bilin_diff` specializes at
+`(½a+b, V₂, V₃, ½a)` to `septic_d8_cross_V2_V3_poly` exactly, residual deg
+[9-12]) AND Lean-compile-verified (the decomp closes by `match_scalars <;> ring`
+on `BCH.Basic`). Insert after `bch_quintic_term_taylor2_decomp` in `Basic.lean`.
+Remaining: Phase-2 norm bound `‖mixed2_remainder‖ ≤ K·‖V‖·‖W‖·(‖V‖+‖W‖)·M²`
+(bilinear analog of the single-V `‖V‖²·M³`), then Phase-3 specialization →
+`norm_septic_d8_cross_V2_V3_residual_le`.
 
 **Remaining roadmap to 0 axioms** (unchanged shape, refined):
 
@@ -57,7 +66,8 @@ for it is validated in the uncommitted
 |-------|--------|
 | 5 single-V τ⁷ pieces | ✓ DONE (s60–64) |
 | d=8 Cross V₂·V₃ direct poly bounds + d7 op-form | ✓ DONE |
-| d=8 Cross V₂·V₃ bilinear **residual** framework | CAS design ✓; **Lean pending (next)** |
+| d=8 Cross V₂·V₃ bilinear **residual** framework, Phase 1 (defs + decomp) | ✓ CAS + Lean-compile verified (s65); insert into Basic.lean |
+| d=8 Cross V₂·V₃ Phase 2 (norm bound) + Phase 3 (specialization) | pending (next) |
 | τ⁷ joint cross-group cancellation (operator-form matching) | pending |
 | Final `O(s⁹)` assembly → discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
 | `norm_septic_match_residual_le_axiom` (deg-7 Hall-basis matching, ~4–6k lines) | pending (independent) |
