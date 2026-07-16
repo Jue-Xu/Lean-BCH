@@ -2457,8 +2457,8 @@ This section adds:
 * `IsSuzukiCubic_suzukiP` — `IsSuzukiCubic suzukiP`, proved directly
   from the algebraic identity `4p³ + (1−4p)³ = (4 − r³)/(4−r)³`.
 * `norm_suzuki5_R5_at_suzukiP_le_bchTightPrefactors_boundSum` — the
-  tight norm bound (currently axiom-chained; see the embedded
-  `private axiom suzuki5_R5_at_suzukiP_tight_bound_axiom`).
+  tight norm bound (fully proved; the former embedded
+  `suzuki5_R5_at_suzukiP_tight_bound_axiom` has since been discharged).
 * `suzuki5_log_product_quintic_tight_at_suzukiP` — the bridge theorem
   matching Lean-Trotter's `bch_w4Deriv_level3_tight` axiom shape.
 -/

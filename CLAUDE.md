@@ -1,6 +1,67 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
 
+## Status (session 65, 2026-07-16) — full-project audit; SymmetricQuintic split 4 ways; Cross V₂·V₃ direct bounds in place
+
+Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
+(unchanged in count): `norm_septic_match_residual_le_axiom`
+(`Suzuki5Quintic.lean:4459`) and `symmetric_bch_septic_sub_poly_axiom`
+(now at **`SymmetricSepticAssembly.lean:11246`** — moved by the split;
+older docs/memory that place it in `SymmetricQuintic.lean` are stale).
+
+**Two structural changes this session (both to be committed together):**
+
+1. **`SymmetricQuintic.lean` (~42k lines) split 4 ways** for build-memory
+   safety (peak-RSS = single biggest module, not a parallel sum):
+   `SymmetricQuinticCore` → `SymmetricSepticPhaseBC` → `SymmetricSepticPieces`
+   → `SymmetricSepticAssembly`, with `SymmetricQuintic.lean` reduced to a
+   24-line umbrella shim. New `scripts/build_safe.sh` builds the library one
+   module at a time (Lake 5 has no `-j` throttle); backed by
+   `scripts/mem_watchdog.sh`.
+2. Three **stale-docstring fixes** correcting `axiom` references that
+   misstated proof status (sextic small-s, C5_diff_residual, R₅ tight bound
+   are all *proved theorems* now).
+
+**Audit results (source-verified, cross-checked):**
+
+* **τ⁵ chain is axiom-free**: `norm_suzuki5_bch_sub_smul_sub_R5_le`
+  (`Suzuki5Quintic:2320`) and the two bridges
+  `suzuki5_log_product_quintic_of_IsSuzukiCubic` (`:2395`),
+  `..._tight_at_suzukiP` (`:2743`). The former B1.c τ⁵ axiom is discharged
+  (`norm_symmetric_bch_quintic_sub_poly_le`, `SymmetricQuinticCore:9588`,
+  `≤2·10¹⁰·s⁷`).
+* **τ⁷ chain gated on the 2 septic axioms**: headline
+  `suzuki5_log_product_septic_at_suzukiP` (`:4977`) routes through both.
+* **`symmetric_bch_septic_sub_poly_axiom` groundwork proved but NOT wired**:
+  the 20-piece `symmetric_bch_septic_extended_hdecomp` (`Assembly:10496`),
+  4 group bounds (Groups A+B genuinely `O(s⁹)`; E/F/CD only `O(s⁷)`), all 5
+  single-V residual bounds, and the **Cross V₂·V₃ direct bounds** are proved,
+  but `norm_symmetric_bch_septic_sub_poly_le` (`:11257`) is still a one-line
+  `:= <axiom>` — the joint cross-group cancellation + final `O(s⁹)` assembly
+  that would combine them is unwritten.
+
+**Cross V₂·V₃ status (roadmap correction).** What is PROVED: the *direct*
+polynomial norm bounds `norm_septic_d7_cross_V2_V3_poly_le`
+(`PhaseBC:8925`, `≤0.036·s⁷`) and `norm_septic_d8_cross_V2_V3_poly_le`
+(`Assembly:1503`, `≤0.091·s⁸`), plus the d7 Lie **operator-form** identity
+`septic_d7_cross_V2_V3_op_form` (`PhaseBC:4175`). What is still MISSING (the
+real Cross gap): the bilinear **mixed-second-difference residual** framework
+(a `bch_quintic_term_bilin_diff` analog of `bch_quintic_term_lin_diff`) that
+would give an `O(s⁹)` *residual* like the 5 single-V pieces. The CAS design
+for it is validated in the uncommitted
+`scripts/verify_d8_cross_V2_V3_bilin.py`; the Lean is not yet written.
+
+**Remaining roadmap to 0 axioms** (unchanged shape, refined):
+
+| Piece | Status |
+|-------|--------|
+| 5 single-V τ⁷ pieces | ✓ DONE (s60–64) |
+| d=8 Cross V₂·V₃ direct poly bounds + d7 op-form | ✓ DONE |
+| d=8 Cross V₂·V₃ bilinear **residual** framework | CAS design ✓; **Lean pending (next)** |
+| τ⁷ joint cross-group cancellation (operator-form matching) | pending |
+| Final `O(s⁹)` assembly → discharge `symmetric_bch_septic_sub_poly_axiom` | pending |
+| `norm_septic_match_residual_le_axiom` (deg-7 Hall-basis matching, ~4–6k lines) | pending (independent) |
+
 ## Status (session 64, 2026-05-22) — all 5 single-V τ⁷ pieces discharged; `Basic.lean` split
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
@@ -463,19 +524,34 @@ BCH/
 ├── SepticTaylor.lean      ← (~23k lines) k=7 second-order Taylor framework
 │                            for bch_septic_term: chunked Phase-1 decomp +
 │                            Phase-2 norm bound (extracted from Basic, s64)
-├── SymmetricQuintic.lean  ← τ⁵ coefficient + symmetric BCH polys; the
-│                            k=5/k=6/k=7 Phase-3 single-V τ⁷ piece discharges;
-│                            2 septic stepping-stone axioms
+│  ┌─ (SymmetricQuintic.lean, orig ~42k lines, split s65 for build memory:)
+├──┤ SymmetricQuinticCore.lean     ← τ⁵ coeff + symmetric quintic/septic
+│  │                                 polys + alt-form + Taylor bridge; the
+│  │                                 discharged B1.c τ⁵ bridge
+│  │                                 (norm_symmetric_bch_quintic_sub_poly_le)
+│  ├─ SymmetricSepticPhaseBC.lean  ← Phase B/C-septic setup + deg-7 work;
+│  │                                 d7 single-V pieces + d7 Cross op-form
+│  ├─ SymmetricSepticPieces.lean   ← d=8 perturbation polys + matching
+│  │                                 identities + single-V τ⁷ piece bounds
+│  └─ SymmetricSepticAssembly.lean ← d=8 cross/big norm bounds + final
+│                                     assembly; symmetric_bch_septic_sub_poly_axiom
+├── SymmetricQuintic.lean  ← 24-line umbrella shim (imports Assembly) so
+│                            downstream `import BCH.SymmetricQuintic` still works
 ├── Palindromic.lean       ← Suzuki-5 palindromic product, M1–M4b, M6 h4,
 │                            B1.d per-block wrapper, B2.2.a-e, B2.5 T₂ bound
 ├── ChildsBasis.lean       ← 8 Childs 4-fold commutators + bchFourFoldSum
 └── Suzuki5Quintic.lean    ← βᵢ(p) polys, R₅ Childs def, headline τ⁵ theorem
-                             (axiom-free), tight bridge at Suzuki p
+                             (axiom-free), tight bridge at Suzuki p;
+                             norm_septic_match_residual_le_axiom
 ```
 
 Import chain: `LogSeries → Basic → SmallSDischarge → RemainderBounds`;
-`Basic → SepticTaylor`; `SymmetricQuintic` imports both `RemainderBounds`
-and `SepticTaylor`; then `→ Palindromic → ChildsBasis → Suzuki5Quintic`.
+`Basic → SepticTaylor`; then the split septic chain
+`{RemainderBounds, SepticTaylor} → SymmetricQuinticCore → SymmetricSepticPhaseBC
+→ SymmetricSepticPieces → SymmetricSepticAssembly → SymmetricQuintic (shim)`;
+then `→ Palindromic → ChildsBasis → Suzuki5Quintic`.
+Build the whole library memory-safely (one module at a time) with
+`scripts/build_safe.sh`.
 
 Touched-rebuild times are roughly: `Basic` ~8.5 min, `SmallSDischarge`
 ~11.5 min, `RemainderBounds` ~7 min; `SepticTaylor` is the heavy k=7

@@ -3366,7 +3366,7 @@ degree-k commutator coefficient.
 
 Proof: case split on `s ≥ 1/10` (uses `norm_bch_sextic_remainder_large_s_le`,
 fully proved) vs. `s < 1/10` (uses `norm_bch_sextic_remainder_small_s_le`,
-currently a scoped axiom — see its docstring).
+also fully proved — discharged session 19, no longer a scoped axiom).
 
 This theorem is the Tier-1 piece needed to discharge the B1.c axiom
 (`symmetric_bch_quintic_sub_poly_axiom`). Per the strategy, after Tier 1
