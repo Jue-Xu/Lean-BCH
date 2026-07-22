@@ -2,12 +2,16 @@
 /build/
 /.lake/
 /lake-packages/
-/lake-manifest.json
+# NOTE: lake-manifest.json is intentionally TRACKED (pins exact dependency
+# revisions) so fresh clones / remote builds reproduce the same Mathlib.
 
 # Editor
 .vscode/
 .claude/
 *.olean
+
+# Local agent notes (may contain machine/server details — keep out of git)
+/AGENTS.md
 
 # OS
 .DS_Store
