@@ -4,6 +4,33 @@ Lab notes: completed tasks, failed approaches, and key decisions.
 
 ---
 
+## 2026-07-22: Symmetric-septic BCH axiom discharged
+
+**Author:** OpenAI Codex
+
+**What:** Completed the joint `C₃`–`C₅` cancellation, assembled it with the
+already-proved `C₆` and `C₇` blocks, and replaced the scoped
+`symmetric_bch_septic_sub_poly_axiom` with a Lean proof of
+`norm_symmetric_bch_septic_sub_poly_le`.
+
+The new `BCH/QuinticMixed.lean` module proves the bilinear norm estimate
+needed by the `C₅` mixed second difference.  The `C₃` and `C₄` blocks are
+rewritten into compact linear/quadratic operator templates and bounded by
+`2·10⁸·s⁹` and `5·10⁷·s⁹`; together with `C₅`–`C₇`, this gives
+`‖CDEF‖ ≤ 3·10⁸·s⁹`.  The existing direct block bound
+`‖AB‖ ≤ 3·10¹¹·s⁹` then proves the public `10¹²·s⁹` theorem.
+
+**Verification:** `scripts/verify_C345_joint_residual_decomp.py` independently
+checks the free-associative-algebra identities and confirms that every
+surviving word has weighted degree at least nine.  `lake build
+BCH.QuinticMixed`, `lake build BCH.SymmetricSepticAssembly`, and the complete
+downstream chain through `BCH.Suzuki5Quintic` pass locally via
+`scripts/build_safe.sh`.
+The project now has zero sorries and one remaining scoped private axiom,
+`norm_septic_match_residual_le_axiom` in `BCH/Suzuki5Quintic.lean`.
+
+**Signed:** OpenAI Codex
+
 ## 2026-07-22: Symmetric-septic discharge: budget and joint cancellation
 
 **Author:** OpenAI Codex

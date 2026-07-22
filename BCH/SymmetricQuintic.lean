@@ -17,7 +17,7 @@ during recompilation, the content has been split into four files:
                                       (orig L19413-30693)
   * `BCH.SymmetricSepticAssembly`  — d=8 cross/big norm bounds + final
                                       assembly + `SepticTaylorBridge`
-                                      (B1.c-septic private axiom)
+                                      (axiom-free B1.c-septic discharge)
                                       (orig L30694-41951)
 
 This umbrella stays so downstream consumers (`Palindromic`,

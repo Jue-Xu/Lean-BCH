@@ -37,6 +37,7 @@ DEFAULT_MODS=(
   BCH.ChildsBasis
   BCH.Basic
   BCH.SexticMixed
+  BCH.QuinticMixed
   BCH.SmallSDischarge
   BCH.RemainderBounds
   BCH.SepticTaylor
