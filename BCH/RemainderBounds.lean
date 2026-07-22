@@ -8438,11 +8438,13 @@ leg of the symmetric BCH composition `bch(z, ½a)` where `z := bch(½a, b)`,
 after subtracting the explicit through-deg-8 expansion at `(z, ½a)`, satisfies
 an `O(s⁹)` bound for `s = ‖a‖ + ‖b‖ < 1/4`.
 
-Uses the standard outer-radius bound `s₂ := ‖z‖ + ‖½a‖ ≤ (57/22)·s` (from
-`‖z‖ ≤ (23/11)·s`) together with `s₂ ≤ 57/88` and `2 - exp(57/88) ≥ 1/12`
-(via `Real.exp_bound'`). The bound constant `7000000000000 = 7·10¹²` is
-chosen to absorb `100001110·(57/22)^9·12 ≈ 6.32·10¹²` with comfortable margin.
-`(57/22)^9 ≤ 5262`.
+Uses the sharpened outer-radius bound
+`s₂ := ‖z‖ + ‖½a‖ ≤ s + (48/11)·s² ≤ (23/11)·s`.  The first inequality
+regroups the two half-`a` contributions before estimating: `‖a/2‖ + ‖b‖ +
+‖a/2‖ ≤ s`.  Thus `s₂ ≤ 23/44` and `2 - exp(23/44) ≥ 5/16` (via
+`Real.exp_bound'`). The bound constant `250000000000 = 2.5·10¹¹` absorbs
+`100001110·(23/11)^9·(16/5) ≈ 2.445·10¹¹`.  This sharper constant leaves
+room for the joint septic cancellation inside the final `10¹²·s⁹` budget.
 
 Deg-9 analog of `norm_bch_outer_septic_remainder_le` at one degree higher. -/
 theorem norm_bch_outer_nonic_remainder_le (a b : 𝔸)
@@ -8457,7 +8459,7 @@ theorem norm_bch_outer_nonic_remainder_le (a b : 𝔸)
       bch_sextic_term 𝕂 (bch (𝕂 := 𝕂) ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) -
       bch_septic_term 𝕂 (bch (𝕂 := 𝕂) ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) -
       bch_octic_term 𝕂 (bch (𝕂 := 𝕂) ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a)‖ ≤
-      7000000000000 * (‖a‖ + ‖b‖) ^ 9 := by
+      250000000000 * (‖a‖ + ‖b‖) ^ 9 := by
   set a' : 𝔸 := (2 : 𝕂)⁻¹ • a with ha'_def
   set s := ‖a‖ + ‖b‖ with hs_def
   set s₁ := ‖a'‖ + ‖b‖ with hs₁_def
@@ -8515,41 +8517,52 @@ theorem norm_bch_outer_nonic_remainder_le (a b : 𝔸)
       _ = 23 / 44 := by norm_num
       _ < 6 / 11 := by norm_num
       _ < Real.log 2 := hln2_611
-  -- s₂ ≤ 57/22 · s, the key tightness bound.
-  have hz_mult : ‖z‖ ≤ 23/11 * s := by
-    have h1 : 3 * s₁ ^ 2 / (2 - Real.exp s₁) ≤ 12 * s / 11 := by
-      rw [div_le_iff₀ hdenom₁]
-      nlinarith [hdenom_lb, hs₁_nn, sq_nonneg s₁, hs₁_le, hs_nn,
-        mul_nonneg hs₁_nn hs_nn, hab]
-    calc ‖z‖ ≤ s₁ + 3 * s₁ ^ 2 / (2 - Real.exp s₁) := hz_le
-      _ ≤ s + 12 * s / 11 := by linarith
-      _ = 23/11 * s := by ring
-  have hs₂_mult : ‖z‖ + ‖a'‖ ≤ 57/22 * s := by
-    calc ‖z‖ + ‖a'‖ ≤ 23/11 * s + s/2 := by linarith [hz_mult, ha'_s]
-      _ = 57/22 * s := by ring
-  have hs₂_le_const : ‖z‖ + ‖a'‖ ≤ 57 / 88 := by
-    calc ‖z‖ + ‖a'‖ ≤ 57/22 * s := hs₂_mult
-      _ ≤ 57/22 * (1/4) := by
+  -- Sharpened outer radius: regroup the two half-a terms before bounding.
+  have hW_s2 : ‖z - (a' + b)‖ ≤ 48 / 11 * s ^ 2 := by
+    have hs₁_sq_le : s₁ ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hs₁_nn hs₁_le 2
+    calc ‖z - (a' + b)‖ ≤ 3 * s₁ ^ 2 / (2 - Real.exp s₁) := hW_le
+      _ ≤ 3 * s ^ 2 / (11 / 16) := by
+          apply div_le_div₀ (by positivity) _ (by norm_num) hdenom_lb
+          exact mul_le_mul_of_nonneg_left hs₁_sq_le (by norm_num)
+      _ = 48 / 11 * s ^ 2 := by ring
+  have hs₂_base : s₁ + ‖a'‖ ≤ s := by
+    show (‖a'‖ + ‖b‖) + ‖a'‖ ≤ ‖a‖ + ‖b‖
+    linarith [ha'_le]
+  have hz_base : ‖z‖ ≤ ‖z - (a' + b)‖ + s₁ := by
+    calc ‖z‖ = ‖(z - (a' + b)) + (a' + b)‖ := by congr 1; abel
+      _ ≤ ‖z - (a' + b)‖ + ‖a' + b‖ := norm_add_le _ _
+      _ ≤ ‖z - (a' + b)‖ + s₁ := by
+          simpa [hs₁_def] using
+            add_le_add_right (norm_add_le a' b) ‖z - (a' + b)‖
+  have hs₂_mult : ‖z‖ + ‖a'‖ ≤ 23/11 * s := by
+    calc ‖z‖ + ‖a'‖
+        ≤ (s₁ + ‖z - (a' + b)‖) + ‖a'‖ := by
+          linarith [hz_base]
+      _ ≤ s + 48/11 * s ^ 2 := by linarith [hs₂_base, hW_s2]
+      _ ≤ 23/11 * s := by nlinarith [hs_nn, hs_lt]
+  have hs₂_le_const : ‖z‖ + ‖a'‖ ≤ 23 / 44 := by
+    calc ‖z‖ + ‖a'‖ ≤ 23/11 * s := hs₂_mult
+      _ ≤ 23/11 * (1/4) := by
           have h_step : s ≤ 1/4 := by linarith
-          have h_pos : (0:ℝ) ≤ 57/22 := by norm_num
+          have h_pos : (0:ℝ) ≤ 23/11 := by norm_num
           nlinarith
-      _ = 57 / 88 := by ring
+      _ = 23 / 44 := by ring
   have hdenom₂_pos : 0 < 2 - Real.exp (‖z‖ + ‖a'‖) := by
     have hexp2_lt : Real.exp (‖z‖ + ‖a'‖) < 2 := by
       calc _ < Real.exp (Real.log 2) := Real.exp_strictMono hs₂_lt_log2
         _ = 2 := Real.exp_log (by norm_num)
     linarith
-  -- Tight denom bound via Real.exp_bound' (6th-order Taylor): exp(57/88) ≤ 23/12.
-  have hexp_57 : Real.exp (57/88) ≤ 23 / 12 := by
-    have h := Real.exp_bound' (show (0:ℝ) ≤ 57/88 by norm_num)
-      (show (57:ℝ)/88 ≤ 1 by norm_num) (show 0 < 6 by norm_num)
+  -- Tight denom bound via Real.exp_bound' (6th-order Taylor): exp(23/44) ≤ 27/16.
+  have hexp_23 : Real.exp (23/44) ≤ 27 / 16 := by
+    have h := Real.exp_bound' (show (0:ℝ) ≤ 23/44 by norm_num)
+      (show (23:ℝ)/44 ≤ 1 by norm_num) (show 0 < 6 by norm_num)
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
       pow_zero, pow_succ, zero_add] at h
-    nlinarith [h, sq_nonneg ((57:ℝ)/88)]
-  have hexp_s₂_le : Real.exp (‖z‖ + ‖a'‖) ≤ Real.exp (57/88) :=
+    nlinarith [h, sq_nonneg ((23:ℝ)/44)]
+  have hexp_s₂_le : Real.exp (‖z‖ + ‖a'‖) ≤ Real.exp (23/44) :=
     Real.exp_monotone hs₂_le_const
-  have hdenom₂_lb : (1 : ℝ) / 12 ≤ 2 - Real.exp (‖z‖ + ‖a'‖) := by
-    linarith [hexp_s₂_le, hexp_57]
+  have hdenom₂_lb : (5 : ℝ) / 16 ≤ 2 - Real.exp (‖z‖ + ‖a'‖) := by
+    linarith [hexp_s₂_le, hexp_23]
   -- Apply norm_bch_nonic_remainder_le at (z, a').
   have hR_non :
       ‖bch (𝕂 := 𝕂) z a' - (z + a') - (2 : 𝕂)⁻¹ • (z * a' - a' * z) -
@@ -8559,22 +8572,22 @@ theorem norm_bch_outer_nonic_remainder_le (a b : 𝔸)
         100001110 * (‖z‖ + ‖a'‖) ^ 9 / (2 - Real.exp (‖z‖ + ‖a'‖)) :=
     norm_bch_nonic_remainder_le (𝕂 := 𝕂) z a' hs₂_lt_log2
   -- Convert to s⁹.
-  -- Numerical: (57/22)^9 ≈ 5261.2 ≤ 5262. So (‖z‖+‖a'‖)^9 ≤ 5262·s^9.
-  -- Combined with 1/(2-exp s₂) ≤ 12: 100001110·5262·12 ≈ 6.32·10¹² ≤ 7·10¹².
-  have h_pow_57 : (‖z‖ + ‖a'‖) ^ 9 ≤ 5262 * s ^ 9 := by
-    have h1 : (‖z‖ + ‖a'‖) ^ 9 ≤ (57/22 * s) ^ 9 :=
+  -- Numerical: (23/11)^9 ≈ 763.865 ≤ 764.
+  -- With 1/(2-exp s₂) ≤ 16/5, the resulting coefficient is below 2.5·10¹¹.
+  have h_pow_23 : (‖z‖ + ‖a'‖) ^ 9 ≤ 764 * s ^ 9 := by
+    have h1 : (‖z‖ + ‖a'‖) ^ 9 ≤ (23/11 * s) ^ 9 :=
       pow_le_pow_left₀ (by positivity) hs₂_mult 9
-    have h2 : (57/22 * s) ^ 9 = (57/22 : ℝ) ^ 9 * s ^ 9 := by ring
-    have h3 : ((57 : ℝ) / 22) ^ 9 ≤ 5262 := by norm_num
+    have h2 : (23/11 * s) ^ 9 = (23/11 : ℝ) ^ 9 * s ^ 9 := by ring
+    have h3 : ((23 : ℝ) / 11) ^ 9 ≤ 764 := by norm_num
     have hs9_nn : (0 : ℝ) ≤ s ^ 9 := pow_nonneg hs_nn 9
-    calc (‖z‖ + ‖a'‖) ^ 9 ≤ (57/22 * s) ^ 9 := h1
-      _ = ((57 : ℝ) / 22) ^ 9 * s ^ 9 := h2
-      _ ≤ 5262 * s ^ 9 := by nlinarith [h3, hs9_nn]
+    calc (‖z‖ + ‖a'‖) ^ 9 ≤ (23/11 * s) ^ 9 := h1
+      _ = ((23 : ℝ) / 11) ^ 9 * s ^ 9 := h2
+      _ ≤ 764 * s ^ 9 := by nlinarith [h3, hs9_nn]
   have hX_s9 : 100001110 * (‖z‖ + ‖a'‖) ^ 9 / (2 - Real.exp (‖z‖ + ‖a'‖)) ≤
-              7000000000000 * s ^ 9 := by
+              250000000000 * s ^ 9 := by
     rw [div_le_iff₀ hdenom₂_pos]
     have hs9_nn : (0 : ℝ) ≤ s ^ 9 := pow_nonneg hs_nn 9
-    nlinarith [hdenom₂_lb, h_pow_57, hs9_nn]
+    nlinarith [hdenom₂_lb, h_pow_23, hs9_nn]
   linarith
 
 
@@ -8715,4 +8728,3 @@ theorem norm_symmetric_bch_cubic_sub_smul_le (a b : 𝔸) (c : ℝ)
 end
 
 end BCH
-

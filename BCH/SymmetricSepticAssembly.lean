@@ -1,4 +1,5 @@
 import BCH.SymmetricSepticPieces
+import BCH.SexticMixed
 
 namespace BCH
 
@@ -1638,6 +1639,558 @@ theorem norm_septic_d8_cross_V2_V3_residual_le (a b : 𝔸)
           ((31 / 8) * s ^ 2) * (36 * s ^ 2)) := by gcongr
     _ = (469557 / 320 : ℝ) * s ^ 9 := by ring
     _ ≤ 2000 * s ^ 9 := by nlinarith [hs9_nn]
+
+/-! ### Joint C₃–C₇ bookkeeping for the septic cancellation
+
+The two perturbation polynomials are now regrouped by the BCH homogeneous
+term from which each substitution piece originates.  This is the algebraic
+interface needed by the final joint C+D+E+F estimate: rather than bounding
+the degree-7 and degree-8 perturbation polynomials separately, each `Ck`
+group will be cancelled against the corresponding full `bch_*_term` shift.
+
+The grouping is CAS-verified by
+`scripts/verify_d7_C_k_diff_matching.py` and
+`scripts/verify_d8_C_k_diff_matching.py`. -/
+
+noncomputable def septic_d7_C3_poly (a b : 𝔸) : 𝔸 :=
+  septic_d7_P5_poly 𝕂 a b + septic_d7_cross_V2_V4_poly 𝕂 a b +
+    septic_d7_P3_C3_quad_poly 𝕂 a b
+
+noncomputable def septic_d7_C4_poly (a b : 𝔸) : 𝔸 :=
+  septic_d7_P4_poly 𝕂 a b + septic_d7_cross_V2_V3_poly 𝕂 a b
+
+noncomputable def septic_d7_C5_poly (a b : 𝔸) : 𝔸 :=
+  septic_d7_P3_C5_lin_poly 𝕂 a b + septic_d7_P2_C5_quad_poly 𝕂 a b
+
+noncomputable def septic_d7_C6_poly (a b : 𝔸) : 𝔸 :=
+  septic_d7_P2_C6_lin_poly 𝕂 a b
+
+/-- The degree-7 perturbation polynomial, grouped by its `C₃`, `C₄`, `C₅`,
+and `C₆` origins. -/
+theorem septic_d7_perturbation_poly_by_C_decomp (a b : 𝔸) :
+    septic_d7_perturbation_poly 𝕂 a b =
+      septic_d7_C3_poly (𝕂 := 𝕂) a b + septic_d7_C4_poly (𝕂 := 𝕂) a b +
+      septic_d7_C5_poly (𝕂 := 𝕂) a b + septic_d7_C6_poly (𝕂 := 𝕂) a b := by
+  rw [septic_d7_perturbation_poly_full_pieces_decomp]
+  unfold septic_d7_C3_poly septic_d7_C4_poly septic_d7_C5_poly septic_d7_C6_poly
+  abel
+
+noncomputable def septic_d8_C3_poly (a b : 𝔸) : 𝔸 :=
+  septic_d8_P6_poly 𝕂 a b + septic_d8_cross_V2_V5_poly 𝕂 a b +
+    septic_d8_cross_V3_V4_poly 𝕂 a b
+
+noncomputable def septic_d8_C4_poly (a b : 𝔸) : 𝔸 :=
+  septic_d8_P5_poly 𝕂 a b + septic_d8_cross_V2_V4_poly 𝕂 a b +
+    septic_d8_P3_C4_quad_poly 𝕂 a b
+
+noncomputable def septic_d8_C5_poly (a b : 𝔸) : 𝔸 :=
+  septic_d8_P4_poly 𝕂 a b + septic_d8_cross_V2_V3_poly 𝕂 a b +
+    septic_d8_P2_C5_cubic_poly 𝕂 a b
+
+noncomputable def septic_d8_C6_poly (a b : 𝔸) : 𝔸 :=
+  septic_d8_P3_C6_lin_poly 𝕂 a b + septic_d8_P2_C6_quad_poly 𝕂 a b
+
+noncomputable def septic_d8_C7_poly (a b : 𝔸) : 𝔸 :=
+  septic_d8_P2_C7_lin_poly 𝕂 a b
+
+/-- The degree-8 perturbation polynomial, grouped by its `C₃` through `C₇`
+origins. -/
+theorem septic_d8_perturbation_poly_by_C_decomp (a b : 𝔸) :
+    septic_d8_perturbation_poly 𝕂 a b =
+      septic_d8_C3_poly (𝕂 := 𝕂) a b + septic_d8_C4_poly (𝕂 := 𝕂) a b +
+      septic_d8_C5_poly (𝕂 := 𝕂) a b + septic_d8_C6_poly (𝕂 := 𝕂) a b +
+      septic_d8_C7_poly (𝕂 := 𝕂) a b := by
+  rw [septic_d8_perturbation_poly_pieces_decomp,
+      septic_d8_P3_pieces_decomp, septic_d8_P2_pieces_decomp]
+  unfold septic_d8_C3_poly septic_d8_C4_poly septic_d8_C5_poly
+    septic_d8_C6_poly septic_d8_C7_poly
+  abel
+
+/-! The exact joint expression used by the final analytic estimate.  Keeping
+this as a named definition avoids repeating the 15 Group C/D/E/F summands in
+the norm proof. -/
+
+noncomputable def septic_group_CD_expr (a b : 𝔸) : 𝔸 :=
+  let a' : 𝔸 := (2 : 𝕂)⁻¹ • a
+  let z := bch (𝕂 := 𝕂) a' b
+  let DC_a : 𝔸 := a * (a * b - b * a) - (a * b - b * a) * a
+  (bch_cubic_term 𝕂 z a' - bch_cubic_term 𝕂 (a' + b) a' -
+      -((96 : 𝕂)⁻¹ • (b * DC_a - DC_a * b))) +
+    (bch_quartic_term 𝕂 z a' - bch_quartic_term 𝕂 (a' + b) a') +
+    (2 : 𝕂)⁻¹ • (bch_quartic_term 𝕂 a' b * a' - a' * bch_quartic_term 𝕂 a' b) +
+    -symmetric_bch_quintic_correction_poly 𝕂 a b +
+    (2 : 𝕂)⁻¹ • (bch_quintic_term 𝕂 a' b * a' - a' * bch_quintic_term 𝕂 a' b) +
+    bch_sextic_term 𝕂 a' b + bch_sextic_term 𝕂 (a' + b) a' +
+    (bch_quintic_term 𝕂 z a' - bch_quintic_term 𝕂 (a' + b) a')
+
+noncomputable def septic_group_CDEF_expr (a b : 𝔸) : 𝔸 :=
+  let a' : 𝔸 := (2 : 𝕂)⁻¹ • a
+  let z := bch (𝕂 := 𝕂) a' b
+  septic_group_CD_expr (𝕂 := 𝕂) a b +
+    (bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (a' + b) a') +
+    (2 : 𝕂)⁻¹ • (bch_sextic_term 𝕂 a' b * a' - a' * bch_sextic_term 𝕂 a' b) +
+    -symmetric_bch_septic_correction_poly 𝕂 a b +
+    (2 : 𝕂)⁻¹ • (bch_septic_term 𝕂 a' b * a' - a' * bch_septic_term 𝕂 a' b) +
+    bch_octic_term 𝕂 a' b + bch_octic_term 𝕂 (a' + b) a' +
+    (bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 (a' + b) a')
+
+/-- **Joint C+D+E+F cancellation identity.**  The 15 non-nonic summands are
+regrouped into three residuals: the old C₃–C₅ quintic block with all its
+degree-7/8 pieces removed, the C₆ shift with its degree-7/8 pieces removed,
+and the C₇ shift with its degree-8 piece removed.  Every residual on the
+right starts in degree 9. -/
+theorem septic_group_CDEF_eq_joint_residuals (a b : 𝔸) :
+    let a' : 𝔸 := (2 : 𝕂)⁻¹ • a
+    let z := bch (𝕂 := 𝕂) a' b
+    septic_group_CDEF_expr (𝕂 := 𝕂) a b =
+      (septic_group_CD_expr (𝕂 := 𝕂) a b -
+        septic_d7_C3_poly (𝕂 := 𝕂) a b - septic_d7_C4_poly (𝕂 := 𝕂) a b -
+        septic_d7_C5_poly (𝕂 := 𝕂) a b - septic_d8_C3_poly (𝕂 := 𝕂) a b -
+        septic_d8_C4_poly (𝕂 := 𝕂) a b - septic_d8_C5_poly (𝕂 := 𝕂) a b) +
+      ((bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 (a' + b) a') -
+        septic_d7_C6_poly (𝕂 := 𝕂) a b - septic_d8_C6_poly (𝕂 := 𝕂) a b) +
+      ((bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (a' + b) a') -
+        septic_d8_C7_poly (𝕂 := 𝕂) a b) := by
+  intro a' z
+  have hd7 := septic_d7_cancellation_poly_form (𝕂 := 𝕂) a b
+  have hd8 := septic_d8_cancellation_poly_form (𝕂 := 𝕂) a b
+  have h7 := septic_d7_perturbation_poly_by_C_decomp (𝕂 := 𝕂) a b
+  have h8 := septic_d8_perturbation_poly_by_C_decomp (𝕂 := 𝕂) a b
+  rw [h7] at hd7
+  rw [h8] at hd8
+  unfold septic_group_CDEF_expr
+  simp only [show ((2 : 𝕂)⁻¹ • a : 𝔸) = a' from rfl,
+    show bch (𝕂 := 𝕂) a' b = z from rfl] at hd7 hd8 ⊢
+  linear_combination (norm := abel) hd7 + hd8
+
+set_option maxHeartbeats 32000000 in
+/-- **The joint `C₆` residual is `O(s⁹)`.**  The full shift is split into:
+
+* the quartic BCH tail after `V₂ + V₃`;
+* the mixed `V₂`/`V₃` second difference, controlled by `BCH.SexticMixed`;
+* the already-proved cubic and quartic residuals of the `V₂` shift; and
+* the already-proved single-`V₃` Taylor residual.
+
+Thus the degree-7 `V₂` term and both degree-8 terms (`V₃` linear and
+`V₂` quadratic) are removed jointly, without losing two powers by separate
+triangle inequalities. -/
+theorem norm_septic_C6_joint_residual_le
+    {𝕂 : Type*} [RCLike 𝕂] {𝔸 : Type*}
+    [NormedRing 𝔸] [NormedAlgebra 𝕂 𝔸] [NormOneClass 𝔸] [CompleteSpace 𝔸]
+    (a b : 𝔸) (hab : ‖a‖ + ‖b‖ < 1 / 4) :
+    let a' : 𝔸 := (2 : 𝕂)⁻¹ • a
+    let z := bch (𝕂 := 𝕂) a' b
+    ‖(bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 (a' + b) a') -
+      septic_d7_C6_poly (𝕂 := 𝕂) a b -
+      septic_d8_C6_poly (𝕂 := 𝕂) a b‖ ≤
+      12000000 * (‖a‖ + ‖b‖) ^ 9 := by
+  dsimp only
+  set s := ‖a‖ + ‖b‖ with hs_def
+  set a' : 𝔸 := (2 : 𝕂)⁻¹ • a with ha'_def
+  set x : 𝔸 := a' + b with hx_def
+  set V2 : 𝔸 := (4 : 𝕂)⁻¹ • (a * b - b * a) with hV2_def
+  set V3 : 𝔸 := bch_cubic_term 𝕂 a' b with hV3_def
+  set q : 𝔸 := x + V2 + V3 with hq_def
+  set z := bch (𝕂 := 𝕂) a' b with hz_def
+  have hs_nn : 0 ≤ s := by positivity
+  have hs_lt : s < 1 / 4 := hab
+  have hs_le_one : s ≤ 1 := by linarith
+  have hs9_nn : (0 : ℝ) ≤ s ^ 9 := pow_nonneg hs_nn 9
+  have hs2_quarter : s ^ 2 ≤ s / 4 := by
+    have hgap : 0 ≤ (1 / 4 : ℝ) - s := by linarith
+    nlinarith [mul_nonneg hs_nn hgap]
+  have hs2_sixteenth : s ^ 2 ≤ (1 : ℝ) / 16 := by
+    calc s ^ 2 ≤ ((1 : ℝ) / 4) ^ 2 :=
+          pow_le_pow_left₀ hs_nn (le_of_lt hs_lt) 2
+      _ = (1 : ℝ) / 16 := by norm_num
+  have hs3_sixteenth : s ^ 3 ≤ s / 16 := by
+    calc s ^ 3 = s * s ^ 2 := by ring
+      _ ≤ s * ((1 : ℝ) / 16) := mul_le_mul_of_nonneg_left hs2_sixteenth hs_nn
+      _ = s / 16 := by ring
+  have hs4_sixtyfourth : s ^ 4 ≤ s / 64 := by
+    calc s ^ 4 = s ^ 3 * s := by ring
+      _ ≤ (s / 16) * s := mul_le_mul_of_nonneg_right hs3_sixteenth hs_nn
+      _ = s ^ 2 / 16 := by ring
+      _ ≤ (s / 4) / 16 := by linarith [hs2_quarter]
+      _ = s / 64 := by ring
+  have hs10_le : s ^ 10 ≤ s ^ 9 :=
+    pow_le_pow_of_le_one hs_nn hs_le_one (by norm_num : 9 ≤ 10)
+  have ha_s : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb_s : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by
+    rw [norm_inv, RCLike.norm_ofNat]
+  have h_quarter_norm : ‖(4 : 𝕂)⁻¹‖ = (4 : ℝ)⁻¹ := by
+    rw [norm_inv, RCLike.norm_ofNat]
+  have ha'_a : ‖a'‖ ≤ ‖a‖ / 2 := by
+    calc ‖a'‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := by
+          rw [ha'_def]; exact norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ = ‖a‖ / 2 := by ring
+  have ha'_s : ‖a'‖ ≤ s / 2 := by nlinarith [ha'_a, ha_s]
+  set s1 := ‖a'‖ + ‖b‖ with hs1_def
+  have hs1_nn : 0 ≤ s1 := by positivity
+  have hs1_le : s1 ≤ s := by
+    rw [hs1_def, hs_def]
+    linarith [ha'_a, norm_nonneg a]
+  have hx_s : ‖x‖ ≤ s := by
+    calc ‖x‖ = ‖a' + b‖ := by rw [hx_def]
+      _ ≤ ‖a'‖ + ‖b‖ := norm_add_le _ _
+      _ = s1 := hs1_def.symm
+      _ ≤ s := hs1_le
+  have hV2_s2 : ‖V2‖ ≤ s ^ 2 / 2 := by
+    have h1 : ‖a * b‖ ≤ s * s := le_trans (norm_mul_le a b) (by gcongr)
+    have h2 : ‖b * a‖ ≤ s * s := le_trans (norm_mul_le b a) (by gcongr)
+    have hcomm : ‖a * b - b * a‖ ≤ 2 * s ^ 2 := by
+      calc ‖a * b - b * a‖ ≤ ‖a * b‖ + ‖b * a‖ := norm_sub_le _ _
+        _ ≤ s * s + s * s := by linarith
+        _ = 2 * s ^ 2 := by ring
+    rw [hV2_def]
+    calc ‖(4 : 𝕂)⁻¹ • (a * b - b * a)‖
+        ≤ ‖(4 : 𝕂)⁻¹‖ * ‖a * b - b * a‖ := norm_smul_le _ _
+      _ = (4 : ℝ)⁻¹ * ‖a * b - b * a‖ := by rw [h_quarter_norm]
+      _ ≤ (4 : ℝ)⁻¹ * (2 * s ^ 2) := by gcongr
+      _ = s ^ 2 / 2 := by ring
+  have hV2_s : ‖V2‖ ≤ s / 8 := by nlinarith [hV2_s2, hs2_quarter]
+  have hV2_half : V2 = (2 : 𝕂)⁻¹ • (a' * b - b * a') := by
+    rw [hV2_def, ha'_def]
+    simp only [smul_mul_assoc, mul_smul_comm, smul_sub, smul_smul]
+    match_scalars <;> ring
+  have hV3_s3 : ‖V3‖ ≤ s ^ 3 := by
+    calc ‖V3‖ ≤ (‖a'‖ + ‖b‖) ^ 3 := by
+          rw [hV3_def]; exact norm_bch_cubic_term_le _ _
+      _ = s1 ^ 3 := by rw [hs1_def]
+      _ ≤ s ^ 3 := pow_le_pow_left₀ hs1_nn hs1_le 3
+  have hV3_s : ‖V3‖ ≤ s / 16 := le_trans hV3_s3 hs3_sixteenth
+  have hq_s : ‖q‖ ≤ 19 / 16 * s := by
+    calc ‖q‖ = ‖x + V2 + V3‖ := by rw [hq_def]
+      _ ≤ ‖x + V2‖ + ‖V3‖ := norm_add_le _ _
+      _ ≤ ‖x‖ + ‖V2‖ + ‖V3‖ := by
+          linarith [norm_add_le x V2]
+      _ ≤ s + s / 8 + s / 16 := by linarith
+      _ = 19 / 16 * s := by ring
+  have hln2 : (1 : ℝ) / 4 < Real.log 2 := by
+    rw [Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)]
+    linarith [real_exp_third_order_le_cube (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      (by norm_num : (1 : ℝ) / 4 < 5 / 6)]
+  have hs1_lt_log2 : s1 < Real.log 2 := by linarith
+  have hs1_le_quarter : s1 ≤ 1 / 4 := by linarith
+  have hs1_sq_le : s1 ^ 2 ≤ (1 / 4 : ℝ) ^ 2 :=
+    pow_le_pow_left₀ hs1_nn hs1_le_quarter 2
+  have hexp_le : Real.exp s1 ≤ 1 + s1 + s1 ^ 2 := by
+    nlinarith [real_exp_third_order_le_cube hs1_nn (by linarith : s1 < 5 / 6)]
+  have hdenom_lb : (11 : ℝ) / 16 ≤ 2 - Real.exp s1 := by
+    nlinarith [hs1_sq_le]
+  have hR4 : ‖z - q‖ ≤ 3200 / 11 * s ^ 4 := by
+    have h := norm_bch_quartic_remainder_le (𝕂 := 𝕂) a' b hs1_lt_log2
+    have hs1_fourth : s1 ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ hs1_nn hs1_le 4
+    rw [hz_def, hq_def, hx_def, hV3_def, hV2_half]
+    calc
+      ‖bch (𝕂 := 𝕂) a' b -
+          (a' + b + (2 : 𝕂)⁻¹ • (a' * b - b * a') +
+            bch_cubic_term 𝕂 a' b)‖ =
+        ‖bch (𝕂 := 𝕂) a' b - (a' + b) -
+          (2 : 𝕂)⁻¹ • (a' * b - b * a') - bch_cubic_term 𝕂 a' b‖ := by
+            congr 1
+            abel
+      _ ≤ 200 * s1 ^ 4 / (2 - Real.exp s1) := h
+      _ ≤ 200 * s ^ 4 / (11 / 16) := by
+          apply div_le_div₀ (by positivity) _ (by norm_num) hdenom_lb
+          exact mul_le_mul_of_nonneg_left hs1_fourth (by norm_num)
+      _ = 3200 / 11 * s ^ 4 := by ring
+  have hz_s : ‖z‖ ≤ 6 * s := by
+    calc ‖z‖ = ‖(z - q) + q‖ := by congr 1; abel
+      _ ≤ ‖z - q‖ + ‖q‖ := norm_add_le _ _
+      _ ≤ 3200 / 11 * s ^ 4 + 19 / 16 * s := by linarith
+      _ ≤ 6 * s := by nlinarith [hs4_sixtyfourth]
+  have htail : ‖bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 q a'‖ ≤
+      10000000 * s ^ 9 := by
+    have h := norm_bch_sextic_term_diff_le (𝕂 := 𝕂) z q a'
+    have hM : ‖z‖ + ‖q‖ + ‖a'‖ ≤ 8 * s := by
+      linarith [hz_s, hq_s, ha'_s]
+    have hM_nn : 0 ≤ ‖z‖ + ‖q‖ + ‖a'‖ := by positivity
+    have hM5 : (‖z‖ + ‖q‖ + ‖a'‖) ^ 5 ≤ (8 * s) ^ 5 :=
+      pow_le_pow_left₀ hM_nn hM 5
+    calc ‖bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 q a'‖
+        ≤ (‖z‖ + ‖q‖ + ‖a'‖) ^ 5 * ‖z - q‖ := h
+      _ ≤ (8 * s) ^ 5 * (3200 / 11 * s ^ 4) := by gcongr
+      _ = 104857600 / 11 * s ^ 9 := by ring
+      _ ≤ 10000000 * s ^ 9 := by nlinarith [hs9_nn]
+  have hMbase : ‖x‖ + ‖V2‖ + ‖V3‖ + ‖a'‖ ≤ 2 * s := by
+    linarith [hx_s, hV2_s, hV3_s, ha'_s]
+  have hMbase_nn : 0 ≤ ‖x‖ + ‖V2‖ + ‖V3‖ + ‖a'‖ := by positivity
+  have hMbase4 : (‖x‖ + ‖V2‖ + ‖V3‖ + ‖a'‖) ^ 4 ≤ (2 * s) ^ 4 :=
+    pow_le_pow_left₀ hMbase_nn hMbase 4
+  have hshift : ‖bch_sextic_term_lin_diff_shift 𝕂 x V2 V3 a'‖ ≤
+      50 * s ^ 9 := by
+    have h := norm_bch_sextic_term_lin_diff_shift_le (𝕂 := 𝕂) x V2 V3 a'
+    calc ‖bch_sextic_term_lin_diff_shift 𝕂 x V2 V3 a'‖
+        ≤ (8352 / 1440 : ℝ) *
+          (‖V2‖ * ‖V3‖ * (‖x‖ + ‖V2‖ + ‖V3‖ + ‖a'‖) ^ 4) := h
+      _ ≤ (8352 / 1440 : ℝ) *
+          ((s ^ 2 / 2) * s ^ 3 * (2 * s) ^ 4) := by gcongr
+      _ = 232 / 5 * s ^ 9 := by ring
+      _ ≤ 50 * s ^ 9 := by nlinarith [hs9_nn]
+  have hrem1 : ‖bch_sextic_term_taylor2_remainder 𝕂 (x + V2) V3 a'‖ ≤
+      40 * s ^ 9 := by
+    have h := norm_bch_sextic_term_taylor2_remainder_le (𝕂 := 𝕂) (x + V2) V3 a'
+    have hM : ‖x + V2‖ + ‖V3‖ + ‖a'‖ ≤ 2 * s := by
+      linarith [norm_add_le x V2, hx_s, hV2_s, hV3_s, ha'_s]
+    have hM_nn : 0 ≤ ‖x + V2‖ + ‖V3‖ + ‖a'‖ := by positivity
+    calc ‖bch_sextic_term_taylor2_remainder 𝕂 (x + V2) V3 a'‖
+        ≤ (3312 / 1440 : ℝ) * (‖x + V2‖ + ‖V3‖ + ‖a'‖) ^ 4 * ‖V3‖ ^ 2 := h
+      _ ≤ (3312 / 1440 : ℝ) * (2 * s) ^ 4 * (s ^ 3) ^ 2 := by
+          gcongr
+      _ = 184 / 5 * s ^ 10 := by ring
+      _ ≤ 40 * s ^ 9 := by nlinarith [hs10_le, hs9_nn]
+  have hrem0 : ‖bch_sextic_term_taylor2_remainder 𝕂 x V3 a'‖ ≤
+      40 * s ^ 9 := by
+    have h := norm_bch_sextic_term_taylor2_remainder_le (𝕂 := 𝕂) x V3 a'
+    have hM : ‖x‖ + ‖V3‖ + ‖a'‖ ≤ 2 * s := by
+      linarith [hx_s, hV3_s, ha'_s]
+    have hM_nn : 0 ≤ ‖x‖ + ‖V3‖ + ‖a'‖ := by positivity
+    calc ‖bch_sextic_term_taylor2_remainder 𝕂 x V3 a'‖
+        ≤ (3312 / 1440 : ℝ) * (‖x‖ + ‖V3‖ + ‖a'‖) ^ 4 * ‖V3‖ ^ 2 := h
+      _ ≤ (3312 / 1440 : ℝ) * (2 * s) ^ 4 * (s ^ 3) ^ 2 := by
+          gcongr
+      _ = 184 / 5 * s ^ 10 := by ring
+      _ ≤ 40 * s ^ 9 := by nlinarith [hs10_le, hs9_nn]
+  have hmixed :
+      ‖bch_sextic_term 𝕂 (x + V2 + V3) a' - bch_sextic_term 𝕂 (x + V2) a' -
+        bch_sextic_term 𝕂 (x + V3) a' + bch_sextic_term 𝕂 x a'‖ ≤
+        200 * s ^ 9 := by
+    have h := norm_bch_sextic_term_mixed_diff_le (𝕂 := 𝕂) x V2 V3 a'
+    calc
+      ‖bch_sextic_term 𝕂 (x + V2 + V3) a' - bch_sextic_term 𝕂 (x + V2) a' -
+          bch_sextic_term 𝕂 (x + V3) a' + bch_sextic_term 𝕂 x a'‖
+          ≤ ‖bch_sextic_term_lin_diff_shift 𝕂 x V2 V3 a'‖ +
+            ‖bch_sextic_term_taylor2_remainder 𝕂 (x + V2) V3 a'‖ +
+            ‖bch_sextic_term_taylor2_remainder 𝕂 x V3 a'‖ := h
+      _ ≤ 50 * s ^ 9 + 40 * s ^ 9 + 40 * s ^ 9 := by linarith
+      _ ≤ 200 * s ^ 9 := by nlinarith [hs9_nn]
+  have hcubic : ‖septic_d8_P2_C6_cubic_residual_poly 𝕂 a b‖ ≤ s ^ 9 := by
+    have h := norm_septic_d8_P2_C6_cubic_residual_poly_le (𝕂 := 𝕂) a b
+    rw [← hs_def] at h
+    nlinarith [h, hs9_nn]
+  have hquartic : ‖septic_d8_P2_C6_quartic_residual_poly 𝕂 a b‖ ≤ s ^ 9 := by
+    have h := norm_septic_d8_P2_C6_quartic_residual_poly_le (𝕂 := 𝕂) a b
+    rw [← hs_def] at h
+    have hs10_nn : (0 : ℝ) ≤ s ^ 10 := pow_nonneg hs_nn 10
+    nlinarith [h, hs10_le, hs10_nn, hs9_nn]
+  have hV3res :
+      ‖bch_sextic_term 𝕂 (x + V3) a' - bch_sextic_term 𝕂 x a' -
+        septic_d8_P3_C6_lin_poly 𝕂 a b‖ ≤ 40000 * s ^ 9 := by
+    simpa [hx_def, hV3_def, ha'_def, hs_def] using
+      (norm_septic_d8_P3_C6_residual_le (𝕂 := 𝕂) a b hs_le_one)
+  have hV2decomp :
+      bch_sextic_term 𝕂 (x + V2) a' - bch_sextic_term 𝕂 x a' =
+        septic_d7_P2_C6_lin_poly 𝕂 a b + septic_d8_P2_C6_quad_poly 𝕂 a b +
+        septic_d8_P2_C6_cubic_residual_poly 𝕂 a b +
+        septic_d8_P2_C6_quartic_residual_poly 𝕂 a b := by
+    simpa [hx_def, hV2_def, ha'_def] using
+      (bch_sextic_term_V2_shift_decomp (𝕂 := 𝕂) a b)
+  have hinner_eq :
+      (bch_sextic_term 𝕂 q a' - bch_sextic_term 𝕂 x a') -
+          septic_d7_C6_poly (𝕂 := 𝕂) a b - septic_d8_C6_poly (𝕂 := 𝕂) a b =
+        (bch_sextic_term 𝕂 (x + V2 + V3) a' - bch_sextic_term 𝕂 (x + V2) a' -
+          bch_sextic_term 𝕂 (x + V3) a' + bch_sextic_term 𝕂 x a') +
+        septic_d8_P2_C6_cubic_residual_poly 𝕂 a b +
+        septic_d8_P2_C6_quartic_residual_poly 𝕂 a b +
+        (bch_sextic_term 𝕂 (x + V3) a' - bch_sextic_term 𝕂 x a' -
+          septic_d8_P3_C6_lin_poly 𝕂 a b) := by
+    rw [hq_def]
+    unfold septic_d7_C6_poly septic_d8_C6_poly
+    linear_combination (norm := abel) hV2decomp
+  have hinner :
+      ‖(bch_sextic_term 𝕂 q a' - bch_sextic_term 𝕂 x a') -
+        septic_d7_C6_poly (𝕂 := 𝕂) a b - septic_d8_C6_poly (𝕂 := 𝕂) a b‖ ≤
+        50000 * s ^ 9 := by
+    rw [hinner_eq]
+    let Mx := bch_sextic_term 𝕂 (x + V2 + V3) a' -
+      bch_sextic_term 𝕂 (x + V2) a' - bch_sextic_term 𝕂 (x + V3) a' +
+      bch_sextic_term 𝕂 x a'
+    let C := septic_d8_P2_C6_cubic_residual_poly 𝕂 a b
+    let Q := septic_d8_P2_C6_quartic_residual_poly 𝕂 a b
+    let R := bch_sextic_term 𝕂 (x + V3) a' - bch_sextic_term 𝕂 x a' -
+      septic_d8_P3_C6_lin_poly 𝕂 a b
+    have htri : ‖Mx + C + Q + R‖ ≤ ‖Mx‖ + ‖C‖ + ‖Q‖ + ‖R‖ := by
+      calc ‖Mx + C + Q + R‖ ≤ ‖Mx + C + Q‖ + ‖R‖ := norm_add_le _ _
+        _ ≤ ‖Mx + C‖ + ‖Q‖ + ‖R‖ := by
+            linarith [norm_add_le (Mx + C) Q]
+        _ ≤ ‖Mx‖ + ‖C‖ + ‖Q‖ + ‖R‖ := by
+            linarith [norm_add_le Mx C]
+    change ‖Mx + C + Q + R‖ ≤ _
+    calc ‖Mx + C + Q + R‖ ≤ ‖Mx‖ + ‖C‖ + ‖Q‖ + ‖R‖ := htri
+      _ ≤ 200 * s ^ 9 + s ^ 9 + s ^ 9 + 40000 * s ^ 9 := by
+          dsimp only [Mx, C, Q, R]
+          linarith [hmixed, hcubic, hquartic, hV3res]
+      _ ≤ 50000 * s ^ 9 := by nlinarith [hs9_nn]
+  calc
+    ‖(bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 x a') -
+        septic_d7_C6_poly (𝕂 := 𝕂) a b - septic_d8_C6_poly (𝕂 := 𝕂) a b‖ =
+      ‖(bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 q a') +
+        ((bch_sextic_term 𝕂 q a' - bch_sextic_term 𝕂 x a') -
+          septic_d7_C6_poly (𝕂 := 𝕂) a b -
+          septic_d8_C6_poly (𝕂 := 𝕂) a b)‖ := by congr 1; abel
+    _ ≤ ‖bch_sextic_term 𝕂 z a' - bch_sextic_term 𝕂 q a'‖ +
+        ‖(bch_sextic_term 𝕂 q a' - bch_sextic_term 𝕂 x a') -
+          septic_d7_C6_poly (𝕂 := 𝕂) a b -
+          septic_d8_C6_poly (𝕂 := 𝕂) a b‖ := norm_add_le _ _
+    _ ≤ 10000000 * s ^ 9 + 50000 * s ^ 9 := by linarith
+    _ ≤ 12000000 * s ^ 9 := by nlinarith [hs9_nn]
+
+set_option maxHeartbeats 16000000 in
+/-- **The joint `C₇` residual is genuinely `O(s⁹)`.**  Split the full
+`C₇` shift at the quadratic BCH correction `V₂ = ½[a',b]`.  The inner
+piece is the already-proved single-`V₂` Taylor residual, while the outer
+piece is controlled by the septic Lipschitz estimate and the cubic BCH
+remainder `bch(a',b) - (a'+b) - ½[a',b]`. -/
+theorem norm_septic_C7_joint_residual_le
+    {𝕂 : Type*} [RCLike 𝕂] {𝔸 : Type*}
+    [NormedRing 𝔸] [NormedAlgebra 𝕂 𝔸] [NormOneClass 𝔸] [CompleteSpace 𝔸]
+    (a b : 𝔸)
+    (hab : ‖a‖ + ‖b‖ < 1 / 4) :
+    let a' : 𝔸 := (2 : 𝕂)⁻¹ • a
+    let z := bch (𝕂 := 𝕂) a' b
+    ‖(bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (a' + b) a') -
+      septic_d8_C7_poly (𝕂 := 𝕂) a b‖ ≤
+      2000000 * (‖a‖ + ‖b‖) ^ 9 := by
+  dsimp only
+  set s := ‖a‖ + ‖b‖ with hs_def
+  set a' : 𝔸 := (2 : 𝕂)⁻¹ • a with ha'_def
+  set x : 𝔸 := a' + b with hx_def
+  set V2 : 𝔸 := (2 : 𝕂)⁻¹ • (a' * b - b * a') with hV2_def
+  set z := bch (𝕂 := 𝕂) a' b with hz_def
+  have hs_nn : 0 ≤ s := by positivity
+  have hs_lt : s < 1 / 4 := hab
+  have hs_le_one : s ≤ 1 := by linarith
+  have hs2_quarter : s ^ 2 ≤ s / 4 := by
+    have hgap : 0 ≤ (1 / 4 : ℝ) - s := by linarith
+    nlinarith [mul_nonneg hs_nn hgap]
+  have hs2_le : s ^ 2 ≤ s := by nlinarith [hs2_quarter]
+  have hs9_nn : (0 : ℝ) ≤ s ^ 9 := pow_nonneg hs_nn 9
+  have ha_s : ‖a‖ ≤ s := by linarith [norm_nonneg b]
+  have hb_s : ‖b‖ ≤ s := by linarith [norm_nonneg a]
+  have h_half_norm : ‖(2 : 𝕂)⁻¹‖ = (2 : ℝ)⁻¹ := by
+    rw [norm_inv, RCLike.norm_ofNat]
+  have h_quarter_norm : ‖(4 : 𝕂)⁻¹‖ = (4 : ℝ)⁻¹ := by
+    rw [norm_inv, RCLike.norm_ofNat]
+  have ha'_a : ‖a'‖ ≤ ‖a‖ / 2 := by
+    calc ‖a'‖ ≤ ‖(2 : 𝕂)⁻¹‖ * ‖a‖ := by
+          rw [ha'_def]; exact norm_smul_le _ _
+      _ = (2 : ℝ)⁻¹ * ‖a‖ := by rw [h_half_norm]
+      _ = ‖a‖ / 2 := by ring
+  have ha'_s : ‖a'‖ ≤ s / 2 := by
+    calc ‖a'‖ ≤ ‖a‖ / 2 := ha'_a
+      _ ≤ (2 : ℝ)⁻¹ * s := by nlinarith [ha_s]
+      _ = s / 2 := by ring
+  have hx_s : ‖x‖ ≤ 3 / 2 * s := by
+    calc ‖x‖ = ‖a' + b‖ := by rw [hx_def]
+      _ ≤ ‖a'‖ + ‖b‖ := norm_add_le _ _
+      _ ≤ s / 2 + s := by linarith
+      _ = 3 / 2 * s := by ring
+  have hV2_eq : V2 = (4 : 𝕂)⁻¹ • (a * b - b * a) := by
+    rw [hV2_def, ha'_def]
+    simp only [smul_mul_assoc, mul_smul_comm, smul_sub, smul_smul]
+    match_scalars <;> ring
+  have hV2_s2 : ‖V2‖ ≤ s ^ 2 / 2 := by
+    have h1 : ‖a * b‖ ≤ s * s := le_trans (norm_mul_le a b) (by gcongr)
+    have h2 : ‖b * a‖ ≤ s * s := le_trans (norm_mul_le b a) (by gcongr)
+    have hcomm : ‖a * b - b * a‖ ≤ 2 * s ^ 2 := by
+      calc ‖a * b - b * a‖ ≤ ‖a * b‖ + ‖b * a‖ := norm_sub_le _ _
+        _ ≤ s * s + s * s := by linarith
+        _ = 2 * s ^ 2 := by ring
+    rw [hV2_eq]
+    calc ‖(4 : 𝕂)⁻¹ • (a * b - b * a)‖
+        ≤ ‖(4 : 𝕂)⁻¹‖ * ‖a * b - b * a‖ := norm_smul_le _ _
+      _ = (4 : ℝ)⁻¹ * ‖a * b - b * a‖ := by rw [h_quarter_norm]
+      _ ≤ (4 : ℝ)⁻¹ * (2 * s ^ 2) := by gcongr
+      _ = s ^ 2 / 2 := by ring
+  have hxV2_s : ‖x + V2‖ ≤ 2 * s := by
+    calc ‖x + V2‖ ≤ ‖x‖ + ‖V2‖ := norm_add_le _ _
+      _ ≤ 3 / 2 * s + s ^ 2 / 2 := by linarith
+      _ ≤ 2 * s := by linarith
+  set s1 := ‖a'‖ + ‖b‖ with hs1_def
+  have hs1_nn : 0 ≤ s1 := by positivity
+  have hs1_le : s1 ≤ s := by
+    rw [hs1_def, hs_def]
+    linarith [ha'_a, norm_nonneg a]
+  have hln2 : (1 : ℝ) / 4 < Real.log 2 := by
+    rw [Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)]
+    linarith [real_exp_third_order_le_cube (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      (by norm_num : (1 : ℝ) / 4 < 5 / 6)]
+  have hs1_lt_log2 : s1 < Real.log 2 := by linarith
+  have hs1_le_quarter : s1 ≤ 1 / 4 := by linarith
+  have hs1_sq_le : s1 ^ 2 ≤ (1 / 4 : ℝ) ^ 2 :=
+    pow_le_pow_left₀ hs1_nn hs1_le_quarter 2
+  have hexp_le : Real.exp s1 ≤ 1 + s1 + s1 ^ 2 := by
+    nlinarith [real_exp_third_order_le_cube hs1_nn (by linarith : s1 < 5 / 6)]
+  have hdenom_lb : (11 : ℝ) / 16 ≤ 2 - Real.exp s1 := by
+    nlinarith [hs1_sq_le]
+  have hdenom_pos : 0 < 2 - Real.exp s1 := by linarith
+  have hR3 : ‖z - (x + V2)‖ ≤ 160 / 11 * s ^ 3 := by
+    have h := norm_bch_sub_add_sub_bracket_le (𝕂 := 𝕂) a' b hs1_lt_log2
+    have hs1_cube : s1 ^ 3 ≤ s ^ 3 := pow_le_pow_left₀ hs1_nn hs1_le 3
+    rw [hz_def, hx_def, hV2_def]
+    calc
+      ‖bch (𝕂 := 𝕂) a' b - (a' + b + (2 : 𝕂)⁻¹ • (a' * b - b * a'))‖ =
+          ‖bch (𝕂 := 𝕂) a' b - (a' + b) -
+            (2 : 𝕂)⁻¹ • (a' * b - b * a')‖ := by congr 1; abel
+      _ ≤ 10 * s1 ^ 3 / (2 - Real.exp s1) := h
+      _ ≤ 10 * s ^ 3 / (11 / 16) := by
+          apply div_le_div₀ (by positivity) _ (by norm_num) hdenom_lb
+          exact mul_le_mul_of_nonneg_left hs1_cube (by norm_num)
+      _ = 160 / 11 * s ^ 3 := by ring
+  have hz_s : ‖z‖ ≤ 23 / 11 * s := by
+    have hW := norm_bch_sub_add_le (𝕂 := 𝕂) a' b hs1_lt_log2
+    have hx_s_sharp : ‖x‖ ≤ s := by
+      calc ‖x‖ = ‖a' + b‖ := by rw [hx_def]
+        _ ≤ ‖a'‖ + ‖b‖ := norm_add_le _ _
+        _ = s1 := hs1_def.symm
+        _ ≤ s := hs1_le
+    have hW_s2 : ‖z - x‖ ≤ 48 / 11 * s ^ 2 := by
+      rw [hz_def, hx_def]
+      calc ‖bch (𝕂 := 𝕂) a' b - (a' + b)‖
+          ≤ 3 * s1 ^ 2 / (2 - Real.exp s1) := hW
+        _ ≤ 3 * s ^ 2 / (11 / 16) := by
+            apply div_le_div₀ (by positivity) _ (by norm_num) hdenom_lb
+            exact mul_le_mul_of_nonneg_left
+              (pow_le_pow_left₀ hs1_nn hs1_le 2) (by norm_num)
+        _ = 48 / 11 * s ^ 2 := by ring
+    calc ‖z‖ = ‖(z - x) + x‖ := by congr 1; abel
+      _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
+      _ ≤ 48 / 11 * s ^ 2 + s := by linarith
+      _ ≤ 23 / 11 * s := by nlinarith [hs2_quarter]
+  have hM : ‖z‖ + ‖x + V2‖ + ‖a'‖ ≤ 5 * s := by
+    linarith [hz_s, hxV2_s, ha'_s]
+  have hM_nn : 0 ≤ ‖z‖ + ‖x + V2‖ + ‖a'‖ := by positivity
+  have htail :
+      ‖bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (x + V2) a'‖ ≤
+        1700000 * s ^ 9 := by
+    have h := norm_bch_septic_term_diff_le (𝕂 := 𝕂) z (x + V2) a'
+    have hM6 : (‖z‖ + ‖x + V2‖ + ‖a'‖) ^ 6 ≤ (5 * s) ^ 6 :=
+      pow_le_pow_left₀ hM_nn hM 6
+    calc
+      ‖bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (x + V2) a'‖
+          ≤ 7 * (‖z‖ + ‖x + V2‖ + ‖a'‖) ^ 6 * ‖z - (x + V2)‖ := h
+      _ ≤ 7 * (5 * s) ^ 6 * (160 / 11 * s ^ 3) := by gcongr
+      _ ≤ 1700000 * s ^ 9 := by nlinarith [hs9_nn]
+  have hinner := norm_septic_d8_P2_C7_residual_le (𝕂 := 𝕂) a b hs_le_one
+  have hinner' :
+      ‖bch_septic_term 𝕂 (x + V2) a' - bch_septic_term 𝕂 x a' -
+        septic_d8_C7_poly (𝕂 := 𝕂) a b‖ ≤ 300 * s ^ 9 := by
+    rw [septic_d8_C7_poly, hV2_eq]
+    simpa [hx_def, ha'_def, hs_def] using hinner
+  calc
+    ‖(bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 x a') -
+        septic_d8_C7_poly (𝕂 := 𝕂) a b‖ =
+      ‖(bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (x + V2) a') +
+        (bch_septic_term 𝕂 (x + V2) a' - bch_septic_term 𝕂 x a' -
+          septic_d8_C7_poly (𝕂 := 𝕂) a b)‖ := by congr 1; abel
+    _ ≤ ‖bch_septic_term 𝕂 z a' - bch_septic_term 𝕂 (x + V2) a'‖ +
+        ‖bch_septic_term 𝕂 (x + V2) a' - bch_septic_term 𝕂 x a' -
+          septic_d8_C7_poly (𝕂 := 𝕂) a b‖ := norm_add_le _ _
+    _ ≤ 1700000 * s ^ 9 + 300 * s ^ 9 := by linarith
+    _ ≤ 2000000 * s ^ 9 := by nlinarith [hs9_nn]
 
 
 
@@ -10753,7 +11306,8 @@ intrinsically O(s⁹) (no algebraic cancellation needed).
 
 Per-piece bounds:
 * `‖R₁_nonic‖ ≤ 2·10⁸·s⁹` (via `norm_bch_inner_nonic_remainder_le`).
-* `‖R₂_nonic‖ ≤ 7·10¹²·s⁹` (via `norm_bch_outer_nonic_remainder_le`).
+* `‖R₂_nonic‖ ≤ 2.5·10¹¹·s⁹` (via the sharpened
+  `norm_bch_outer_nonic_remainder_le`).
 * `‖½·[R₁_nonic, a']‖ ≤ ‖R₁_nonic‖·‖a'‖ ≤ 2·10⁸·s⁹·(s/2) = 10⁸·s¹⁰ ≤
   2.5·10⁷·s⁹` (using `s < 1/4`).
 * `‖½·[C₈(a',b), a']‖ ≤ s⁸·(s/2) = s⁹/2` (using `norm_bch_octic_term_le`
@@ -10762,7 +11316,8 @@ Per-piece bounds:
   806000·s⁹` (using `norm_bch_octic_term_diff_le` + the standard
   `M ≤ (45/11)·s` and `‖z-(a'+b)‖ ≤ (48/11)·s²` bounds).
 
-Combined: `≤ 8·10¹²·s⁹` (sum of 5 piece bounds plus margin).
+Combined: `≤ 3·10¹¹·s⁹` (sum of 5 piece bounds plus margin).  This reserves
+`7·10¹¹·s⁹` of the public theorem's budget for the joint C+D+E+F residual.
 
 This factors out 5 of the 20 pieces of `symmetric_bch_septic_extended_hdecomp`;
 the remaining 15 pieces (Groups C/D-quintic + E/F-septic) require algebraic
@@ -10811,7 +11366,7 @@ theorem norm_septic_group_AB_le
                   ((2 : 𝕂)⁻¹ • a) * bch_octic_term 𝕂 ((2 : 𝕂)⁻¹ • a) b) +
      (bch_octic_term 𝕂 (bch (𝕂 := 𝕂) ((2 : 𝕂)⁻¹ • a) b) ((2 : 𝕂)⁻¹ • a) -
         bch_octic_term 𝕂 ((2 : 𝕂)⁻¹ • a + b) ((2 : 𝕂)⁻¹ • a))‖ ≤
-    8000000000000 * (‖a‖ + ‖b‖) ^ 9 := by
+    300000000000 * (‖a‖ + ‖b‖) ^ 9 := by
   -- SETUP: mirrors quintic parent.
   set a' : 𝔸 := (2 : 𝕂)⁻¹ • a with ha'_def
   set s := ‖a‖ + ‖b‖ with hs_def
@@ -10834,7 +11389,7 @@ theorem norm_septic_group_AB_le
   have hs9_nn : (0 : ℝ) ≤ s ^ 9 := pow_nonneg hs_nn 9
   -- TERM 1: ‖R₁_nonic‖ ≤ 2·10⁸·s⁹.
   have hR1_le := norm_bch_inner_nonic_remainder_le (𝕂 := 𝕂) a b hab
-  -- TERM 2: ‖R₂_nonic‖ ≤ 7·10¹²·s⁹.
+  -- TERM 2: ‖R₂_nonic‖ ≤ 2.5·10¹¹·s⁹.
   have hR2_le := norm_bch_outer_nonic_remainder_le (𝕂 := 𝕂) a b hab
   -- TERM 3: ‖½·[R₁_nonic, a']‖ ≤ ‖R₁_nonic‖·‖a'‖ ≤ 2·10⁸·s⁹·(s/2) ≤ 2.5·10⁷·s⁹.
   set R₁ : 𝔸 :=
@@ -10944,7 +11499,7 @@ theorem norm_septic_group_AB_le
         bch_cubic_term 𝕂 z a' - bch_quartic_term 𝕂 z a' -
         bch_quintic_term 𝕂 z a' - bch_sextic_term 𝕂 z a' -
         bch_septic_term 𝕂 z a' - bch_octic_term 𝕂 z a' with hR2_def
-  have hR2_norm_le : ‖R₂‖ ≤ 7000000000000 * s ^ 9 := hR2_le
+  have hR2_norm_le : ‖R₂‖ ≤ 250000000000 * s ^ 9 := hR2_le
   set T₄ : 𝔸 := (2 : 𝕂)⁻¹ • (bch_octic_term 𝕂 a' b * a' -
                               a' * bch_octic_term 𝕂 a' b) with hT₄_def
   set T₅ : 𝔸 := bch_octic_term 𝕂 z a' - bch_octic_term 𝕂 (a' + b) a' with hT₅_def
@@ -10959,11 +11514,11 @@ theorem norm_septic_group_AB_le
     linarith
   calc ‖R₁ + R₂ + T₃ + T₄ + T₅‖
       ≤ ‖R₁‖ + ‖R₂‖ + ‖T₃‖ + ‖T₄‖ + ‖T₅‖ := htriangle
-    _ ≤ 200000000 * s ^ 9 + 7000000000000 * s ^ 9 + 25000000 * s ^ 9 +
+    _ ≤ 200000000 * s ^ 9 + 250000000000 * s ^ 9 + 25000000 * s ^ 9 +
         s ^ 9 + 1000000 * s ^ 9 := by
           linarith [hR1_norm_le, hR2_norm_le, hT3, hT4, hT5]
-    _ = 7000226000001 * s ^ 9 := by ring
-    _ ≤ 8000000000000 * s ^ 9 := by nlinarith [hs9_nn]
+    _ = 250226000001 * s ^ 9 := by ring
+    _ ≤ 300000000000 * s ^ 9 := by nlinarith [hs9_nn]
 
 /-! ### T2-F7e-septic Phase E.1 bound: Group E-septic ≤ K·s⁷
 

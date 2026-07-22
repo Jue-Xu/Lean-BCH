@@ -36,6 +36,7 @@ DEFAULT_MODS=(
   BCH.LogSeries
   BCH.ChildsBasis
   BCH.Basic
+  BCH.SexticMixed
   BCH.SmallSDischarge
   BCH.RemainderBounds
   BCH.SepticTaylor

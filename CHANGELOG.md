@@ -4,6 +4,50 @@ Lab notes: completed tasks, failed approaches, and key decisions.
 
 ---
 
+## 2026-07-22: Symmetric-septic discharge: budget and joint cancellation
+
+**Author:** OpenAI Codex
+
+**What:** Tightened the outer BCH nonic remainder estimate used by the first
+five pieces of `symmetric_bch_septic_extended_hdecomp`.  Regrouping the two
+half-`a` terms gives the radius bound
+`‖bch(a/2,b)‖ + ‖a/2‖ ≤ s + (48/11)s² ≤ (23/11)s`, instead of the previous
+`(57/22)s`.  A sixth-order exponential estimate then gives denominator lower
+bound `2 - exp(23/44) ≥ 5/16`.
+
+**Result:** `norm_bch_outer_nonic_remainder_le` improves from
+`7·10¹²·s⁹` to `2.5·10¹¹·s⁹`, and `norm_septic_group_AB_le` improves from
+`8·10¹²·s⁹` to `3·10¹¹·s⁹`.  This repairs the constant-budget obstruction:
+the final symmetric-septic theorem retains `7·10¹¹·s⁹` for the joint
+C+D+E+F cancellation bound while preserving its public `10¹²·s⁹` statement.
+
+**Joint-cancellation milestone:** Regrouped both perturbation polynomials by
+their BCH homogeneous origins (`C₃`–`C₆` in degree 7 and `C₃`–`C₇` in
+degree 8), and proved the exact `septic_group_CDEF_eq_joint_residuals`
+identity.  It replaces the former 15-term Group C+D+E+F expression by three
+residual blocks, each starting in degree 9.  The `C₇` block is discharged
+analytically by `norm_septic_C7_joint_residual_le`, combining the existing
+single-`V₂` Taylor theorem with the cubic BCH remainder estimate.
+
+The `C₆` block is also discharged analytically by
+`norm_septic_C6_joint_residual_le` (`≤ 12,000,000·s⁹`).  The new generated
+module `BCH/SexticMixed.lean` expands the change of
+`bch_sextic_term_lin_diff` under a second perturbation into 348 terms, splits
+them into three 116-term chunks, and proves the mixed bound
+`(8352/1440)·‖V‖·‖W‖·M⁴`.  Combining this at `(V,W)=(V₂,V₃)` with the
+existing sextic Taylor remainder and the proved single-`V₂`/single-`V₃`
+residuals gives the required ninth-order estimate.  The generator is
+`scripts/gen_bch_sextic_term_lin_diff_shift.py`.
+
+**Verification:** Both regroupings pass their independent CAS checkers
+(`verify_d7_C_k_diff_matching.py` and `verify_d8_C_k_diff_matching.py`).
+`lake build BCH.RemainderBounds`, `lake build BCH.SexticMixed`, and the full
+downstream `lake build BCH.SymmetricSepticAssembly` all pass locally.  XPS
+was not run because its git-sync workflow requires an explicitly authorized
+push.  Neither scoped septic axiom is claimed discharged by this intermediate
+commit: the remaining symmetric-side gap is now the first joint residual
+block (the `C₃`–`C₅` cancellation).
+
 ## 2026-04-22: Symmetric BCH quintic — algebraic core complete
 
 **What:** Closed the algebraic core of `norm_symmetric_bch_cubic_sub_poly_le`,
