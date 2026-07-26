@@ -4,6 +4,30 @@ Lab notes: completed tasks, failed approaches, and key decisions.
 
 ---
 
+## 2026-07-26: Septic matching discharge — remote-build checkpoint
+
+**Author:** OpenAI Codex
+
+**What:** Began the final scoped-axiom discharge in
+`BCH/Suzuki5Quintic.lean`.  Added reusable cubic/quintic perturbation bounds,
+the generated quintic Taylor-word module, an exact 126-word `R₇` polynomial,
+and generated per-word quotient certificates modulo the Suzuki cubic
+relation.  The analytic replacement for
+`norm_septic_match_residual_le_axiom` is present with a deliberately loose
+ninth-order constant.
+
+The explicit `suzuki5_R7` polynomial is connected by a proved private lemma
+to the original `Fin 126` family used by its norm bound.  This separates the
+large exact coefficient proof from dependent-index sum normalization.
+
+**Verification status:** The helper modules and the explicit-to-indexed
+`R₇` bridge have passed local Lean checks.  The full 126-certificate theorem
+and downstream module are being moved to the XPS server for memory-safe
+single-threaded verification.  This checkpoint does **not** yet claim the
+remaining axiom is discharged.
+
+**Signed:** OpenAI Codex
+
 ## 2026-07-22: Symmetric-septic BCH axiom discharged
 
 **Author:** OpenAI Codex

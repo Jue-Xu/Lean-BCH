@@ -47,6 +47,8 @@ DEFAULT_MODS=(
   BCH.SymmetricSepticAssembly
   BCH.SymmetricQuintic
   BCH.Palindromic
+  BCH.SuzukiSepticMatch
+  BCH.SuzukiSepticMatchWords
   BCH.Suzuki5Quintic
 )
 
