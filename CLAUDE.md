@@ -1,6 +1,42 @@
 # Lean-BCH — Baker-Campbell-Hausdorff in Lean 4
 
 
+## Active status (2026-07-28) — zero project-specific axioms and zero sorries
+
+The verified formalization is merged to `main` and `origin/main` at
+`05e8c52`. The repository has **0 sorries**, **0 admits**, and **0
+project-specific axioms**, including private axioms.
+
+Both former scoped septic stepping stones are now proofs:
+
+* `norm_symmetric_bch_septic_sub_poly_le` replaces
+  `symmetric_bch_septic_sub_poly_axiom`.
+* The private theorem `norm_septic_match_residual_le` replaces
+  `norm_septic_match_residual_le_axiom`.
+
+The exact certificate theorem `suzuki5_R7_matching` matches the four
+degree-seven symmetric-BCH contributions to the explicit `suzuki5_R7`
+polynomial under `IsSuzukiCubic`. Its generated quotient witnesses certify
+all **126** degree-seven words, and the independent CAS checker expands their
+difference to zero. `#print axioms` for
+`norm_suzuki5_bch_sub_smul_sub_R5_sub_R7_le` and
+`suzuki5_log_product_septic_at_suzukiP` reports only Lean's standard
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The authoritative remote `lake build BCH.Suzuki5Quintic` completed all
+**3,350 jobs** successfully under Lean 4.29.0-rc8 on the 384-CPU,
+approximately 1.48-TiB server. The observed incremental rebuild of the
+heavy final module took approximately **4 h 13 min**; its dominant
+elaborations are largely serial.
+
+**Next roadmap:**
+
+1. Reconcile and merge the verified Lean-Trotter dependency upgrade after
+   preserving its active uncommitted Lean and manuscript work.
+2. Choose a tagged zero-project-axiom release point.
+3. Improve build ergonomics, especially final-module incremental time and
+   reproducible remote-build documentation.
+
 ## Status (session 66, 2026-07-17) — Cross V₂·V₃ bilinear residual framework COMPLETE (Phases 1+2+3)
 
 Branch: `main`. Repository is **0 sorries**, **2 scoped private axioms**
@@ -562,9 +598,11 @@ applications to product formula error analysis (Trotter, Strang, Suzuki).
 Trotter formula error bound (`norm_suzuki4_childs_form_via_level3` on the
 Lean-Trotter side) is fully proved, axiom-free at the project level.
 
-Remaining: τ⁷ uniform refinement on Lean-Trotter side (`bch_uniform_integrated`,
-`norm_suzuki4_level4_uniform`) still depends on 2 surviving Lean-BCH septic
-stepping stones. Discharge roadmap continues in sessions 26+.
+**Lean-BCH milestone achieved (2026-07-28):** the τ⁷ uniform refinement
+through `suzuki5_log_product_septic_at_suzukiP` is now sorry-free and has no
+project-specific axiom dependency. An isolated Lean-Trotter pin/build/axiom
+audit is green; the next downstream task is to reconcile that verified
+upgrade with Lean-Trotter's active uncommitted work.
 
 ## Constraints
 
@@ -578,14 +616,18 @@ stepping stones. Discharge roadmap continues in sessions 26+.
 ```
 BCH/
 ├── LogSeries.lean         ← log(1+x) series, summability, exp∘log = id
-├── Basic.lean             ← (~15.4k lines) exp/log bounds, BCH def, H1/H2,
+├── Basic.lean             ← (~19.3k lines) exp/log bounds, BCH def, H1/H2,
 │                            quintic/sextic remainder + bch_*_term defs/
 │                            Lipschitz; k=5/k=6 second-order Taylor frameworks
+├── SexticMixed.lean       ← generated mixed first-derivative bound used by
+│                            the joint C₆ septic residual
+├── QuinticMixed.lean      ← generated quintic bilinear derivative bound used
+│                            by the joint C₃–C₅ septic residual
 ├── SmallSDischarge.lean   ← pure ring identities, pow_k/y_k decomps,
 │                            I₁/I₂ residual decomps, pieceB_*_decomp
 ├── RemainderBounds.lean   ← T_k norm bounds, P²/PzP/P³-residual cluster
 │                            bounds, public norm_bch_*_remainder_le,
-│                            symmetric BCH cubic/quintic/septic poly
+│                            symmetric BCH cubic polynomial/foundations
 ├── SepticTaylor.lean      ← (~23k lines) k=7 second-order Taylor framework
 │                            for bch_septic_term: chunked Phase-1 decomp +
 │                            Phase-2 norm bound (extracted from Basic, s64)
@@ -599,29 +641,35 @@ BCH/
 │  ├─ SymmetricSepticPieces.lean   ← d=8 perturbation polys + matching
 │  │                                 identities + single-V τ⁷ piece bounds
 │  └─ SymmetricSepticAssembly.lean ← d=8 cross/big norm bounds + final
-│                                     assembly; symmetric_bch_septic_sub_poly_axiom
+│                                     assembly; proved symmetric septic bridge
 ├── SymmetricQuintic.lean  ← 24-line umbrella shim (imports Assembly) so
 │                            downstream `import BCH.SymmetricQuintic` still works
 ├── Palindromic.lean       ← Suzuki-5 palindromic product, M1–M4b, M6 h4,
 │                            B1.d per-block wrapper, B2.2.a-e, B2.5 T₂ bound
 ├── ChildsBasis.lean       ← 8 Childs 4-fold commutators + bchFourFoldSum
-└── Suzuki5Quintic.lean    ← βᵢ(p) polys, R₅ Childs def, headline τ⁵ theorem
-                             (axiom-free), tight bridge at Suzuki p;
-                             norm_septic_match_residual_le_axiom
+├── SuzukiSepticMatch.lean ← analytic Taylor/remainder bounds for the septic
+│                            matching proof
+├── SuzukiSepticMatchWords.lean ← generated symmetric-quintic Taylor wrapper
+└── Suzuki5Quintic.lean    ← βᵢ(p), R₅/R₇, exact 126-word matching certificate,
+                             and axiom-free τ⁵/τ⁷ headline bridges
 ```
 
 Import chain: `LogSeries → Basic → SmallSDischarge → RemainderBounds`;
-`Basic → SepticTaylor`; then the split septic chain
+`Basic → {SepticTaylor, SexticMixed, QuinticMixed}`; then the split septic chain
 `{RemainderBounds, SepticTaylor} → SymmetricQuinticCore → SymmetricSepticPhaseBC
-→ SymmetricSepticPieces → SymmetricSepticAssembly → SymmetricQuintic (shim)`;
-then `→ Palindromic → ChildsBasis → Suzuki5Quintic`.
+→ SymmetricSepticPieces`; `{SymmetricSepticPieces, SexticMixed, QuinticMixed}
+→ SymmetricSepticAssembly → SymmetricQuintic (shim)`;
+then `{SymmetricQuintic (shim), ChildsBasis} → Palindromic
+→ SuzukiSepticMatch → SuzukiSepticMatchWords → Suzuki5Quintic`
+(which also imports `Palindromic` and `ChildsBasis` directly).
 Build the whole library memory-safely (one module at a time) with
 `scripts/build_safe.sh`.
 
 Touched-rebuild times are roughly: `Basic` ~8.5 min, `SmallSDischarge`
-~11.5 min, `RemainderBounds` ~7 min; `SepticTaylor` is the heavy k=7
-module. Internal helpers are kept in the `BCH.` namespace (no public API
-impact) so they remain visible across the file split.
+~11.5 min, `RemainderBounds` ~7 min; the current heavy
+`Suzuki5Quintic` incremental rebuild is ~4 h 13 min on the large remote
+server. Internal helpers are kept in the `BCH.` namespace (no public API
+impact) so they remain visible across file splits.
 
 ## Key Techniques
 
@@ -700,7 +748,7 @@ into per-term private lemmas avoids kernel whnf blowup. Final combination via
 ## Tier-2 of B1.c: `symmetric_bch_quintic_sub_poly_axiom` — DISCHARGED
 
 **DISCHARGED (May 2026).** `norm_symmetric_bch_quintic_sub_poly_le` is
-now a proved theorem at `BCH/SymmetricQuintic.lean:9587` with constant
+now a proved theorem at `BCH/SymmetricQuinticCore.lean:9588` with constant
 `2·10¹⁰·(‖a‖+‖b‖)⁷` (tighter than the original `10⁹·(‖a‖+‖b‖)⁷`
 axiom slack, but achievable via the proof's piece-by-piece estimates).
 
@@ -740,18 +788,21 @@ BCH-interface axioms; all three are now proved theorems:
    **Theorem (2026-04-24)** via `BCH.suzuki5_log_product_quintic_tight_at_suzukiP`.
 3. `bch_uniform_integrated` — existential-δ pointwise τ⁵ + τ⁷ bound.
    **Theorem (2026-04-26)** via `BCH.suzuki5_log_product_septic_at_suzukiP`
-   (itself a theorem since Lean-BCH session 26, gated only by the 2 surviving
-   septic stepping-stone axioms).
+   (now free of project-specific axioms on Lean-BCH `05e8c52`).
 
-After Lean-Trotter's pin bump to Lean-BCH `d455ff0` (2026-05-19),
-the τ⁵ chain (interface axioms 1+2) is axiom-free; interface axiom 3
-(L4 uniform refinement) transitively depends only on the 2 remaining
-Lean-BCH septic axioms.
+The isolated Lean-Trotter integration branch pins Lean-BCH `05e8c52` while
+retaining Mathlib `06a46dae`. Both its target build and complete build pass,
+and `#print axioms` on `bch_uniform_integrated` and
+`norm_suzuki4_level4_uniform` reports only Lean's three standard axioms.
+The remaining integration step is to reconcile that verified branch with
+Lean-Trotter's substantial active uncommitted work.
 
-**Key public theorems on this branch** (the τ⁵ chain depends only on
-Lean's 3 standard axioms; the τ⁷ chain additionally depends on the 2
-septic stepping-stone axioms):
+**Key public theorems on this branch** (the τ⁵ and τ⁷ chains depend only on
+Lean's 3 standard axioms):
+
 - `BCH.norm_suzuki5_bch_sub_smul_sub_R5_le` (P1 headline).
+- `BCH.norm_suzuki5_bch_sub_smul_sub_R5_sub_R7_le` (septic headline).
+- `BCH.suzuki5_log_product_septic_at_suzukiP` (uniform septic bridge).
 - `BCH.suzuki5_log_product_quintic_of_IsSuzukiCubic` (P1 bridge corollary).
 - `BCH.suzuki5_log_product_quintic_tight_at_suzukiP` (P2 bridge).
 - `BCH.norm_bch_sextic_remainder_le` (Tier-1 of B1.c, fully proven
@@ -777,9 +828,10 @@ septic stepping-stone axioms):
 
 ## Pointers
 
-- Git log preserves session-by-session implementation history (sessions 1–64).
+- Git log preserves the session-by-session implementation and final-discharge
+  history.
 - `claude/session_history.md` — archived status blocks (sessions 16–59).
-- `claude/lean-bch-next-session-prompt.md` — current task pointer
-  (τ⁷ matching-identity / joint-cancellation roadmap).
+- `claude/lean-bch-next-session-prompt.md` — historical τ⁷
+  matching/joint-cancellation task pointer; its roadmap is complete.
 - Other `claude/*.md` files — historical session prompts / discharge plans
   (B1.c, T2-F7e, B2), kept for context.
