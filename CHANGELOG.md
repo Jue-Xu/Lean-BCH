@@ -4,6 +4,58 @@ Lab notes: completed tasks, failed approaches, and key decisions.
 
 ---
 
+## 2026-07-28: Zero-axiom release documentation and downstream audit
+
+**Author:** OpenAI Codex
+
+**What:** Rewrote the active `README.md`, `CLAUDE.md`, and `TODO.md`
+documentation around the completed zero-project-axiom milestone. The new
+release-facing documentation distinguishes project axioms from Lean's
+standard foundations, records the through-degree-eight BCH, symmetric
+septic, and Suzuki \(R_5/R_7\) results, describes all 17 Lean modules, and
+replaces the obsolete proof-discharge roadmap with integration, release, and
+build-performance work.
+
+The build notes now distinguish the macOS-only memory watchdog from Linux
+workflows, document the `RSS_CAP_GB` interaction with `LEAN_NUM_THREADS`,
+identify the approximately 4 h 13 min measurement as an incremental
+`BCH.Suzuki5Quintic` rebuild with dependencies cached, and state the sibling
+Lean-Trotter checkout required by the two \(R_7\) scripts. An independent
+documentation review checked theorem names, constants, hypotheses, module
+ownership, and import edges.
+
+**Lean-Trotter integration:** In an isolated worktree based on
+`origin/s4-total-error-convergence` at `c583524`, updated the Lean-BCH pin
+from `d455ff0` to `05e8c52` while retaining the direct Mathlib pin
+`06a46dae`. The public septic bridge type is unchanged, so no downstream
+proof body required modification.
+
+On the 384-CPU, approximately 1.48-TiB server:
+
+- `lake build LieTrotter.Suzuki4ViaBCH` completed 3,371 jobs with zero
+  errors; its first cache-populating run took about 6 h 11 min, including
+  about 4 h 12 min in `BCH.Suzuki5Quintic`.
+- After syncing the final source hashes, the exact target rerun completed in
+  about 14 seconds.
+- A complete `lake build` completed 3,386 jobs with zero errors in about
+  38 seconds.
+- `#print axioms` on the upstream septic bridge,
+  `norm_suzuki4_level3_bch`, `norm_suzuki4_childs_form_via_level3`,
+  `bch_uniform_integrated`, and `norm_suzuki4_level4_uniform` reported only
+  `propext`, `Classical.choice`, and `Quot.sound`.
+
+The original Lean-Trotter checkout has substantial uncommitted Lean and
+manuscript changes, including an overlapping `Suzuki4ViaBCH.lean` edit. It
+was not modified; reconciliation remains a separate, explicit step after
+that work is preserved.
+
+**Verification:** `git diff --check` passes. The symmetric-quintic generator
+and \(R_7\) certificate generator pass `--check`; the independent verifier
+finds zero non-zero words after Suzuki reduction across all 126 degree-seven
+words. Source scans find no actual `axiom`, `sorry`, or `admit` declaration.
+
+**Signed:** OpenAI Codex
+
 ## 2026-07-28: Final septic matching axiom discharged
 
 **Author:** OpenAI Codex
