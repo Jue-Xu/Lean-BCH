@@ -4,27 +4,37 @@ Lab notes: completed tasks, failed approaches, and key decisions.
 
 ---
 
-## 2026-07-26: Septic matching discharge — remote-build checkpoint
+## 2026-07-28: Final septic matching axiom discharged
 
 **Author:** OpenAI Codex
 
-**What:** Began the final scoped-axiom discharge in
-`BCH/Suzuki5Quintic.lean`.  Added reusable cubic/quintic perturbation bounds,
-the generated quintic Taylor-word module, an exact 126-word `R₇` polynomial,
-and generated per-word quotient certificates modulo the Suzuki cubic
-relation.  The analytic replacement for
-`norm_septic_match_residual_le_axiom` is present with a deliberately loose
-ninth-order constant.
+**What:** Completed the final project-specific axiom discharge in
+`BCH/Suzuki5Quintic.lean`. Added reusable cubic/quintic perturbation bounds,
+the generated quintic Taylor-word module, an explicit 126-word `R₇`
+polynomial, and generated per-word quotient certificates modulo the Suzuki
+cubic relation. The exact theorem `suzuki5_R7_matching` now connects the four
+degree-seven symmetric-BCH contributions to `suzuki5_R7`.
 
 The explicit `suzuki5_R7` polynomial is connected by a proved private lemma
 to the original `Fin 126` family used by its norm bound.  This separates the
 large exact coefficient proof from dependent-index sum normalization.
 
-**Verification status:** The helper modules and the explicit-to-indexed
-`R₇` bridge have passed local Lean checks.  The full 126-certificate theorem
-and downstream module are being moved to the XPS server for memory-safe
-single-threaded verification.  This checkpoint does **not** yet claim the
-remaining axiom is discharged.
+The former `norm_septic_match_residual_le_axiom` is replaced by the proved
+private theorem `norm_septic_match_residual_le`. It decomposes the residual
+into cubic-linear, cubic-quadratic, cubic-tail, quintic-Taylor, and septic
+pieces and bounds every piece at ninth order. The public Stage-3 bound and
+uniform septic bridge therefore have no project-specific axiom dependency.
+
+**Verification:** Both generators pass their `--check` modes, and
+`scripts/verify_tau7_matching_identity.py` independently expands all 126
+degree-seven words and obtains an identically zero difference. On the remote
+384-CPU, approximately 1.48-TiB server, the accelerated diagnostic and the
+authoritative `lake build BCH.Suzuki5Quintic` both exit successfully; the
+authoritative build completes 3,350 jobs under Lean 4.29.0-rc8. `#print
+axioms` for both `norm_suzuki5_bch_sub_smul_sub_R5_sub_R7_le` and
+`suzuki5_log_product_septic_at_suzukiP` reports only `propext`,
+`Classical.choice`, and `Quot.sound`. The project now has zero sorries and
+zero project-specific axioms.
 
 **Signed:** OpenAI Codex
 

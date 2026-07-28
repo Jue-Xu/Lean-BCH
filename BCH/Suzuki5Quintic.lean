@@ -45,22 +45,16 @@ For `p` the unique real root of `IsSuzukiCubic p` (i.e.
 * `norm_suzuki5_R5_le_bchFourFoldSum`: `‖suzuki5_R5 A B p‖ ≤
   bchFourFoldSum A B` under `IsSuzukiCubic p` (for `p : ℝ`).
 
-## Deferred
+## Headline results
 
-The headline theorem
+The quintic theorem
 
     ‖suzuki5_bch ℝ A B p τ − τ•(A+B) − τ⁵ • suzuki5_R5 A B p‖ ≤ K·‖τ‖⁶
 
-is the BIG open piece of Phase 1: extracting the τ⁵ leading coefficient
-from the existing M4b quintic-error bound, in terms of the 8 Childs
-commutators. Its proof requires symbolic 5-factor BCH composition in
-Lean, which is multi-week work.
-
-Once that lands, `Palindromic.lean`'s bridging corollary
-`suzuki5_log_product_quintic_of_IsSuzukiCubic` becomes a direct
-consequence and the Lean-Trotter-side axiom
-`bch_w4Deriv_quintic_level2` becomes closeable in a short derivation
-through `hasDerivAt_w4_explicit` + `norm_suzuki4_order5_via_module3`.
+is proved below by extracting the τ⁵ leading coefficient in the eight-element
+Childs basis. The corresponding τ⁷ theorem and uniform septic bridge are
+also proved below using the symmetric-septic expansion and exact 126-word
+matching certificate.
 -/
 
 import BCH.Palindromic
@@ -476,8 +470,8 @@ Combined: `‖...‖ ≤ K·‖τ‖⁶` with explicit
        2·10¹⁸·pn¹¹·qn¹¹·s¹¹ + 10²⁶·pn¹⁵·qn¹⁵·s¹⁵ +
        10⁸·pn⁶·qn⁶·s⁷ + 2·10³⁰·pn⁹·qn⁹·s⁹`.
 
-After this discharge, only the **B1.c axiom** `symmetric_bch_quintic_sub_poly_axiom`
-remains (in `BCH/SymmetricQuintic.lean`).
+At the time of the session-12 discharge, the remaining BCH-side dependency
+was `symmetric_bch_quintic_sub_poly_axiom`; it has since been discharged.
 -/
 
 section HeadlineTheorem
@@ -558,7 +552,7 @@ triangle inequality assembly.
 `#print axioms norm_suzuki5_bch_sub_smul_sub_R5_le` returns only
 `{propext, Classical.choice, Quot.sound}` — the B1.c quintic axiom
 was discharged (May 2026); `norm_symmetric_bch_quintic_sub_poly_le` is
-now a proved theorem (see `BCH/SymmetricQuintic.lean:9587`) with
+now a proved theorem (see `BCH/SymmetricQuinticCore.lean`) with
 constant `2·10¹⁰·s⁷`.
 
 **Session 11 progress**: T₂ bound `norm_sym_cubic_poly_at_strangBlock_sub_L_leading_τ5_le`
@@ -2808,26 +2802,14 @@ an `O(τ⁸)` tail. This is the BCH-side input to Lean-Trotter's
   triangle-inequality bound: each 7-letter word `w` satisfies
   `‖w‖ ≤ max(‖A‖, ‖B‖) ^ 7`, so `‖R₇‖ ≤ K · max(‖A‖, ‖B‖) ^ 7`.
 
-### The axiom and its public bridge
+### Proved septic bridge
 
-The current Lean-BCH expansion stops at the τ⁵ Childs-basis projection.
-Extending to τ⁷ requires:
-
-1. A sextic BCH remainder bound (extend `bch_quartic_term` by one
-   degree).
-2. A 7-letter Childs-basis projection of `R₇` (extend
-   `compute_bch_prefactors.py` to `max_degree = 7`).
-3. Per-word numerical bound `|coef(w)|` at Suzuki `p`, summed via the
-   triangle inequality to recover `bchR7UniformConstant`.
-
-These are tier-1, tier-2 work analogous to the τ⁵ discharge in
-session 12. The septic identification is therefore axiomatized as a
-single `private axiom`, with the discharge roadmap mirrored from the
-P1 axiom template.
-
-The axiom states the existential-δ bound directly in the form needed
-by Lean-Trotter, so the Lean-Trotter-side composition reduces to
-exp-Lipschitz + triangle inequality.
+The τ⁷ identification is fully proved. The proof combines the symmetric
+BCH septic expansion, an exact 126-word representation of `R₇`, generated
+coefficient certificates modulo the Suzuki cubic relation, and a direct
+ninth-order bound on the remaining matching residual. The resulting public
+existential-δ statement has the form needed by Lean-Trotter, so its
+downstream composition reduces to exp-Lipschitz plus triangle inequality.
 -/
 
 section SepticBridge
@@ -3328,10 +3310,10 @@ four degree-seven contributions from the outer symmetric BCH expansion are
 exactly the explicit 126-word polynomial `suzuki5_R7`.
 
 This is the coefficient identity independently checked by
-`scripts/verify_tau7_matching_identity.py`.  The Lean proof expands the four
+`scripts/verify_tau7_matching_identity.py`. The Lean proof expands the four
 Lie-polynomial forms and `suzuki5_R7`, matches the 126 noncommutative words,
-and reduces each scalar coefficient with explicit normal forms for
-`p³, …, p⁷` modulo `4p³ + (1-4p)³ = 0`. -/
+and closes every scalar coefficient using a generated polynomial quotient
+certificate for `4p³ + (1-4p)³ = 0`. -/
 theorem suzuki5_R7_matching (A B : 𝔸) (p : ℝ) (hcubic : IsSuzukiCubic p) :
     suzuki5_bch_septic_coeff ℝ p • symmetric_bch_septic_poly ℝ A B +
       ((1 / 3 : ℝ) * p * (1 - 4 * p) * (1 - 2 * p) *
@@ -5430,8 +5412,8 @@ theorem norm_suzuki5_R7_le_bchR7Bound (A B : 𝔸) :
 /-! ### Stage 3 (algebraic decomposition foundation)
 
 Combines the Stage 2 main combined bound
-(`norm_suzuki5_bch_sub_smul_sub_septic_of_IsSuzukiCubic_le`) with a
-**septic matching stepping-stone axiom** to derive
+(`norm_suzuki5_bch_sub_smul_sub_septic_of_IsSuzukiCubic_le`) with the proved
+**septic matching residual estimate** to derive
 
 ```
 ‖suzuki5_bch − τ•(A+B) − τ⁵•R₅(A,B,p) − τ⁷•R₇(A,B,p)‖ ≤ K·σ⁹
@@ -5456,10 +5438,8 @@ bounded by `K·σ⁹`. The matching identity at τ⁵+τ⁷ identifies
 
 with the residual bounded by σ⁹. The two combine via triangle inequality.
 
-**Stepping-stone status**: the matching residual bound is currently captured
-by `norm_septic_match_residual_le_axiom`. Its discharge requires the deg-7
-analog of `L_leading_plus_E5_eq_R5` (Childs-basis projections + Jacobi
-identities at deg 6/7), which is multi-session CAS+Lean work. -/
+**Status**: both the exact degree-seven matching identity and the analytic
+ninth-order residual estimate are proved below. -/
 
 /-- **Septic matching residual**: the explicit algebraic difference between
 the Stage-2-main RHS pieces (under `IsSuzukiCubic`) and the Stage-3 target
@@ -5552,16 +5532,17 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
   have hE_nn : 0 ≤ E := by dsimp [E]; positivity
   have hF_nn : 0 ≤ F := by dsimp [F]; positivity
   have hM_nn : 0 ≤ M := by dsimp [M]; positivity
-  have hz3_le_z : z ^ 3 ≤ z :=
-    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num)
+  have hz3_le_z : z ^ 3 ≤ z := by
+    simpa using
+      (pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num : 1 ≤ 3))
   have hz5_le_z3 : z ^ 5 ≤ z ^ 3 :=
-    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num)
+    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num : 3 ≤ 5)
   have hz7_le_z5 : z ^ 7 ≤ z ^ 5 :=
-    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num)
+    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num : 5 ≤ 7)
   have hz11_le_z9 : z ^ 11 ≤ z ^ 9 :=
-    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num)
+    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num : 9 ≤ 11)
   have hz13_le_z9 : z ^ 13 ≤ z ^ 9 :=
-    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num)
+    pow_le_pow_of_le_one hz_nn hz_le_one (by norm_num : 9 ≤ 13)
 
   have hαV : ‖α • V‖ ≤ N := by
     dsimp [α, V, N]
@@ -5625,11 +5606,12 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
       _ = 4 * ‖symmetric_bch_cubic_poly ℝ
               ((p * τ) • A) ((p * τ) • B)‖ := by rw [hhom]
       _ ≤ 4 * sp ^ 3 := by
-            gcongr
-            simpa only [sp] using hpoly
+            exact mul_le_mul_of_nonneg_left
+              (by simpa only [sp] using hpoly) (by norm_num)
       _ ≤ 4 * z ^ 3 := by
-            gcongr
-            exact pow_le_pow_left₀ hsp_nn (by dsimp [z]; linarith) 3
+            exact mul_le_mul_of_nonneg_left
+              (pow_le_pow_left₀ hsp_nn (by dsimp [z]; linarith) 3)
+              (by norm_num)
   have hδb3 : ‖δb3‖ ≤ z ^ 3 := by
     have hpoly :=
       norm_symmetric_bch_cubic_poly_le (𝕂 := ℝ)
@@ -5637,9 +5619,14 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
     have hhom :=
       symmetric_bch_cubic_poly_smul (𝕂 := ℝ) A B ((1 - 4 * p) * τ)
     dsimp [δb3, E3]
-    rw [hhom]
-    exact hpoly.trans
-      (pow_le_pow_left₀ hsq_nn (by dsimp [z]; linarith) 3)
+    calc
+      ‖((1 - 4 * p) * τ) ^ 3 • symmetric_bch_cubic_poly ℝ A B‖ =
+          ‖symmetric_bch_cubic_poly ℝ
+            (((1 - 4 * p) * τ) • A)
+            (((1 - 4 * p) * τ) • B)‖ := congrArg norm hhom.symm
+      _ ≤ sq ^ 3 := by simpa only [sq] using hpoly
+      _ ≤ z ^ 3 :=
+        pow_le_pow_left₀ hsq_nn (by dsimp [z]; linarith) 3
   have hδa5 : ‖δa5‖ ≤ 4 * z ^ 5 := by
     have hpoly :=
       norm_symmetric_bch_quintic_poly_le (𝕂 := ℝ)
@@ -5661,11 +5648,12 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
       _ = 4 * ‖symmetric_bch_quintic_poly ℝ
               ((p * τ) • A) ((p * τ) • B)‖ := by rw [hhom]
       _ ≤ 4 * sp ^ 5 := by
-            gcongr
-            simpa only [sp] using hpoly
+            exact mul_le_mul_of_nonneg_left
+              (by simpa only [sp] using hpoly) (by norm_num)
       _ ≤ 4 * z ^ 5 := by
-            gcongr
-            exact pow_le_pow_left₀ hsp_nn (by dsimp [z]; linarith) 5
+            exact mul_le_mul_of_nonneg_left
+              (pow_le_pow_left₀ hsp_nn (by dsimp [z]; linarith) 5)
+              (by norm_num)
   have hδb5 : ‖δb5‖ ≤ z ^ 5 := by
     have hpoly :=
       norm_symmetric_bch_quintic_poly_le (𝕂 := ℝ)
@@ -5673,9 +5661,14 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
     have hhom :=
       symmetric_bch_quintic_poly_smul (𝕂 := ℝ) A B ((1 - 4 * p) * τ)
     dsimp [δb5, E5]
-    rw [hhom]
-    exact hpoly.trans
-      (pow_le_pow_left₀ hsq_nn (by dsimp [z]; linarith) 5)
+    calc
+      ‖((1 - 4 * p) * τ) ^ 5 • symmetric_bch_quintic_poly ℝ A B‖ =
+          ‖symmetric_bch_quintic_poly ℝ
+            (((1 - 4 * p) * τ) • A)
+            (((1 - 4 * p) * τ) • B)‖ := congrArg norm hhom.symm
+      _ ≤ sq ^ 5 := by simpa only [sq] using hpoly
+      _ ≤ z ^ 5 :=
+        pow_le_pow_left₀ hsq_nn (by dsimp [z]; linarith) 5
 
   have he5a : ‖e5a‖ ≤ E := by
     have heq :
@@ -5696,8 +5689,10 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
                   strangBlock_log_target ℝ A B p τ‖ := norm_smul_le _ _
             _ = _ := by norm_num
       _ ≤ 40000000 * sp ^ 5 := by
-          simpa only [sp] using
+          dsimp [sp]
+          convert
             (mul_le_mul_of_nonneg_left hraw (by norm_num : (0 : ℝ) ≤ 4))
+              using 1 <;> ring
       _ ≤ E := by
           dsimp [E]
           have hpow := pow_le_pow_left₀ hsp_nn
@@ -5744,8 +5739,10 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
               norm_smul_le _ _
             _ = _ := by norm_num
       _ ≤ 80000000000 * sp ^ 7 := by
-          simpa only [sp] using
+          dsimp [sp]
+          convert
             (mul_le_mul_of_nonneg_left hraw (by norm_num : (0 : ℝ) ≤ 4))
+              using 1 <;> ring
       _ ≤ F := by
           dsimp [F]
           have hpow := pow_le_pow_left₀ hsp_nn
@@ -5824,13 +5821,13 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
           dsimp [N, E, M]
           nlinarith [hz5_le_z3, hz3_le_z]
 
-  let L := fun da db =>
+  let L := fun (da db : 𝔸) =>
     sym_cubic_poly_linear_part_smul_V V α β da db
-  let Q := fun da db =>
+  let Q := fun (da db : 𝔸) =>
     sym_cubic_poly_quadratic_part_smul_V V α β da db
-  let C := fun da db =>
+  let C := fun (da db : 𝔸) =>
     sym_cubic_poly_cubic_part_smul_V (𝕂 := ℝ) da db
-  let L5 := fun da db =>
+  let L5 := fun (da db : 𝔸) =>
     sym_quintic_poly_linear_part_smul_V V α β da db
 
   have hLsplit : L δa δb = L δa3 δb3 + L δa5 δb5 + L e7a e7b := by
@@ -5907,8 +5904,21 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
           (symmetric_bch_quintic_poly ℝ X Y - L5 δa3 δb3) +
           symmetric_bch_septic_poly ℝ X Y := by
     unfold septic_match_residual
+    change
+      (τ ^ 5 * suzuki5_bch_quintic_coeff ℝ p) •
+          symmetric_bch_quintic_poly ℝ A B +
+        (τ ^ 7 * suzuki5_bch_septic_coeff ℝ p) •
+          symmetric_bch_septic_poly ℝ A B +
+        symmetric_bch_cubic_poly ℝ X Y +
+        symmetric_bch_quintic_poly ℝ X Y +
+        symmetric_bch_septic_poly ℝ X Y -
+        τ ^ 5 • suzuki5_R5 A B p -
+        τ ^ 7 • suzuki5_R7 A B p =
+      L e7a e7b + (Q δa δb - Q δa3 δb3) + C δa δb +
+        (symmetric_bch_quintic_poly ℝ X Y - L5 δa3 δb3) +
+        symmetric_bch_septic_poly ℝ X Y
     rw [hCdecomp, hLsplit]
-    linear_combination (norm := abel) -hmatch5 - hmatch7
+    linear_combination (norm := abel) hmatch5 + hmatch7
 
   have hLe7 :
       ‖L e7a e7b‖ ≤ (10 : ℝ) ^ 70 * z ^ 9 := by
@@ -5941,21 +5951,31 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
             dsimp [N, D, E]
             nlinarith [pow_nonneg hz_nn 9]
   have hCzero : C δa3 δb3 = 0 := by
-    dsimp [C, δa3, δb3, E3]
-    unfold sym_cubic_poly_cubic_part_smul_V commBr
-    simp only [smul_sub, smul_smul, smul_mul_assoc, mul_smul_comm]
-    match_scalars <;> ring
+    have hab : commBr δa3 δb3 = 0 := by
+      dsimp only [δa3, δb3]
+      unfold commBr
+      simp only [smul_smul, smul_mul_assoc, mul_smul_comm]
+      match_scalars <;> ring
+    have hba : commBr δb3 δa3 = 0 := by
+      unfold commBr at hab ⊢
+      linear_combination (norm := abel) -hab
+    dsimp only [C]
+    unfold sym_cubic_poly_cubic_part_smul_V
+    rw [hab, hba]
+    simp [commBr]
   have hCtail :
       ‖C δa δb‖ ≤ (10 : ℝ) ^ 70 * z ^ 9 := by
     have h := norm_sym_cubic_poly_cubic_part_sub_match_le
       (𝕂 := ℝ) δa δb δa3 δb3 D E
       hδa hδb hδa3D hδb3D he5a he5b hD_nn hE_nn
+    change ‖C δa δb - C δa3 δb3‖ ≤ 3 * (D ^ 2 * E) at h
     rw [hCzero, sub_zero] at h
     calc
       ‖C δa δb‖ ≤ 3 * (D ^ 2 * E) := h
       _ ≤ 3 * (100000004 ^ 2 * 100000000 : ℝ) * z ^ 11 := by
             dsimp [D, E]
             ring_nf
+            exact le_rfl
       _ ≤ 3 * (100000004 ^ 2 * 100000000 : ℝ) * z ^ 9 := by
             gcongr
       _ ≤ (10 : ℝ) ^ 70 * z ^ 9 := by
@@ -6083,7 +6103,8 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
   refine hsum.trans ?_
   have hz9 :
       z ^ 9 ≤ 256 * (sp ^ 9 + sq ^ 9) := by
-    simpa only [z] using add_pow_le hsp_nn hsq_nn 9
+    dsimp [z]
+    convert add_pow_le hsp_nn hsq_nn 9 using 1 <;> norm_num
   have hmain :
       6 * ((10 : ℝ) ^ 70 * z ^ 9) ≤
         (10 : ℝ) ^ 80 * (4 * sp ^ 9 + sq ^ 9) := by
@@ -6108,13 +6129,27 @@ private theorem norm_septic_match_residual_le (A B : 𝔸) (p τ : ℝ)
           (‖(4 : ℝ) • strangBlock_log ℝ A B p τ‖ +
             ‖strangBlock_log ℝ A B (1 - 4 * p) τ‖) ^ 9 := by
       dsimp [sp, sq]
-      positivity
+      have htail :
+          0 ≤ (10 : ℝ) ^ 80 *
+            (‖(4 : ℝ) • strangBlock_log ℝ A B p τ‖ +
+              ‖strangBlock_log ℝ A B (1 - 4 * p) τ‖) ^ 9 := by
+        exact mul_nonneg
+          (pow_nonneg (by norm_num : (0 : ℝ) ≤ 10) 80)
+          (pow_nonneg
+            (add_nonneg (norm_nonneg _) (norm_nonneg _)) 9)
+      calc
+        _ = 4 * ((10 : ℝ) ^ 80 *
+              (‖(p * τ) • A‖ + ‖(p * τ) • B‖) ^ 9) +
+            (10 : ℝ) ^ 80 *
+              (‖((1 - 4 * p) * τ) • A‖ +
+                ‖((1 - 4 * p) * τ) • B‖) ^ 9 := by ring
+        _ ≤ _ := le_add_of_nonneg_right htail
 
 /-- **Stage 3 main: combined bound on `‖suzuki5_bch − τ•V − τ⁵•R₅ − τ⁷•R₇‖`**.
 
 Combines the Stage 2 main combined bound
 (`norm_suzuki5_bch_sub_smul_sub_septic_of_IsSuzukiCubic_le`) with the Stage 3
-septic matching stepping-stone (`norm_septic_match_residual_le_axiom`) via
+septic matching theorem (`norm_septic_match_residual_le`) via
 triangle inequality and the algebraic identity
 
 ```
@@ -6695,7 +6730,7 @@ theorem norm_suzuki5_bch_sub_smul_sub_R5_sub_R7_le
     rw [h_step]
     calc ‖τ‖ * ‖τ‖ ^ 8 ≤ 1 * ‖τ‖ ^ 8 := mul_le_mul_of_nonneg_right hτ_le_one hτ8_nn
       _ = ‖τ‖ ^ 8 := one_mul _
-  -- 10^67·pn^9·qn^9·s^9·|τ|^9 ≤ 10^67·pn^9·qn^9·s^9·|τ|^8.
+  -- 10^140·pn^9·qn^9·s^9·|τ|^9 ≤ 10^140·pn^9·qn^9·s^9·|τ|^8.
   have h_poly_nn : (0 : ℝ) ≤ (10 : ℝ) ^ 140 * pn ^ 9 * qn ^ 9 * s ^ 9 := by positivity
   have h_rhs_le :
       (10 : ℝ) ^ 140 * pn ^ 9 * qn ^ 9 * s ^ 9 * ‖τ‖ ^ 9 ≤
@@ -6724,10 +6759,9 @@ longer axiom). Matches Lean-Trotter's `bch_uniform_integrated` shape:
 * `norm_suzuki5_R7_le_bchR7Bound` (R₇ bound at Suzuki p).
 * Triangle inequality + `0 ≤ τ` to convert `‖τ‖^k` to `τ^k`.
 
-**Axiom dependency**: only the two stepping-stone axioms
-(`symmetric_bch_septic_sub_poly_axiom` Stage 2,
-`norm_septic_match_residual_le_axiom` Stage 3) — the original headline
-axiom `suzuki5_log_product_septic_at_suzukiP_axiom` is now DISCHARGED. -/
+**Axiom status**: the Stage 2 symmetric-septic estimate and the Stage 3
+matching residual are both proved; this bridge has no project-specific
+axiom dependency. -/
 theorem suzuki5_log_product_septic_at_suzukiP (A B : 𝔸) :
     ∃ δ > (0 : ℝ), ∃ M ≥ (0 : ℝ), ∀ τ : ℝ, 0 ≤ τ → τ < δ →
       ‖suzuki5_bch ℝ A B suzukiP τ - τ • (A + B)‖ ≤
